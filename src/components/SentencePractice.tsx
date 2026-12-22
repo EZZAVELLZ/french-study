@@ -1,45 +1,49 @@
 "use client";
 
 import { useState } from "react";
-import type { VocabItem } from "@/data/types";
+import { changeLabel, type PhraseChain, type PhraseItem } from "@/data/phrases";
 import { markItem } from "@/lib/progress";
 import { Fold } from "./Fold";
 import { SpeakButton } from "./SpeakButton";
 
-function SentenceCard({
-  item,
-  index,
-  startsInFrench,
-}: {
-  item: VocabItem;
-  index: number;
-  startsInFrench: boolean;
-}) {
+function SentenceCard({ item, index }: { item: PhraseItem; index: number }) {
+  const startsInFrench = Boolean(item.startsInFrench);
   const [shown, setShown] = useState(false);
   const [noted, setNoted] = useState(false);
-  const showFrench = startsInFrench || shown;
-  const showEnglish = !startsInFrench || shown;
 
   return (
     <article className="entry">
-      <div className="kicker">Sentence {index + 1}</div>
-      {showFrench ? <p className="sentence-fr">{item.exampleFr}</p> : <p className="sentence-fr">{item.exampleEn}</p>}
-      {showFrench ? (
-        <div className="row">
-          <SpeakButton text={item.exampleFr} label="Hear the sentence" />
-        </div>
-      ) : null}
-      {showFrench && showEnglish ? <p className="muted">{startsInFrench ? item.exampleEn : item.exampleFr}</p> : null}
+      <div className="kicker">
+        Sentence {index + 1} · {changeLabel(item.change)}
+      </div>
+      {startsInFrench ? (
+        <>
+          <p className="sentence-fr">{item.fr}</p>
+          <div className="row">
+            <SpeakButton text={item.fr} label="Hear the sentence" />
+          </div>
+          {shown ? <p className="muted">{item.en}</p> : null}
+        </>
+      ) : (
+        <>
+          <p className="sentence-fr">{item.en}</p>
+          {!shown ? <p className="muted small">Try the French, then reveal it.</p> : null}
+          {shown ? (
+            <>
+              <p className="sentence-fr">{item.fr}</p>
+              <div className="row">
+                <SpeakButton text={item.fr} label="Hear the sentence" />
+              </div>
+            </>
+          ) : null}
+        </>
+      )}
       {!shown ? (
         <button className="btn ghost" type="button" onClick={() => setShown(true)}>
           {startsInFrench ? "Show English" : "Show French"}
         </button>
       ) : null}
-      {shown ? (
-        <p className="small muted">
-          {item.french} · {item.pronunciation} · {item.english}
-        </p>
-      ) : null}
+      {item.note && (shown || startsInFrench) ? <p className="small muted">{item.note}</p> : null}
       <button
         className="btn ghost note-btn"
         type="button"
@@ -54,26 +58,21 @@ function SentenceCard({
   );
 }
 
-export function SentencePractice({ items }: { items: VocabItem[] }) {
-  const frenchFirst = items.filter((_, index) => index % 2 === 0);
-  const englishFirst = items.filter((_, index) => index % 2 === 1);
-
+export function SentencePractice({ chains }: { chains: PhraseChain[] }) {
   return (
     <div>
       <p className="lede">
-        Some sentences start in French. Others start in English. Use the button to see the other language. Every sentence
-        stays on this page.
+        Sentence practice is the core of the week. Most prompts are in English: try the French, then reveal it. A few
+        phrases start in French, so you can read them before you change one thing.
       </p>
-      <Fold title="Sentences that start in French">
-        {frenchFirst.map((item) => (
-          <SentenceCard key={item.id} item={item} index={items.indexOf(item)} startsInFrench />
-        ))}
-      </Fold>
-      <Fold title="Sentences that start in English">
-        {englishFirst.map((item) => (
-          <SentenceCard key={item.id} item={item} index={items.indexOf(item)} startsInFrench={false} />
-        ))}
-      </Fold>
+      {chains.map((chain) => (
+        <Fold title={chain.title} key={chain.id}>
+          <p className="lede">{chain.lead}</p>
+          {chain.items.map((item, index) => (
+            <SentenceCard key={item.id} item={item} index={index} />
+          ))}
+        </Fold>
+      ))}
     </div>
   );
 }

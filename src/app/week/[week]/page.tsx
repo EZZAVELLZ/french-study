@@ -4,6 +4,7 @@ import { GrammarLesson } from "@/components/GrammarLesson";
 import { SentencePractice } from "@/components/SentencePractice";
 import { VocabTable } from "@/components/VocabTable";
 import { CATEGORY_LABELS, LOADED_WEEKS, TARGETS, weekPlan } from "@/data/catalog";
+import { phrasesForWeek } from "@/data/phrases";
 import { CATEGORIES } from "@/data/types";
 
 export function generateStaticParams() {
@@ -33,8 +34,8 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
       ) : (
         <>
           <p className="lede">
-            Read this week in order. The words come first, then the sentences, then the two grammar topics. Open a section,
-            or close it, with its heading.
+            Read this week in order. The words come first, then the sentences, then the two grammar topics. The sentences
+            repeat a small set of phrases, with one change at a time. Open a section, or close it, with its heading.
           </p>
           <nav className="chapter-nav" aria-label="Week sections">
             <a href="#vocabulary">1. New vocabulary</a>
@@ -59,7 +60,7 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
           </Fold>
 
           <Fold title="2. Sentence practice" id="sentences" className="chapter-section">
-            <SentencePractice items={plan.items} />
+            <SentencePractice chains={phrasesForWeek(week)} />
           </Fold>
 
           <Fold title="3. Grammar practice" id="grammar" className="chapter-section">
