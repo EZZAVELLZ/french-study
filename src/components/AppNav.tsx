@@ -4,13 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/", label: "Today" },
-  { href: "/week/1", label: "Week" },
-  { href: "/study", label: "Study" },
-  { href: "/revise", label: "Revise" },
-  { href: "/nouns", label: "Nouns" },
-  { href: "/grammar", label: "Grammar" },
+  { href: "/", label: "Contents" },
+  { href: "/week/1", label: "Weeks" },
   { href: "/listen", label: "Listen" },
+  { href: "/revise", label: "Revise" },
   { href: "/progress", label: "Progress" },
 ];
 
@@ -23,6 +20,7 @@ function isActive(path: string, href: string): boolean {
   const current = normalize(path);
   const target = normalize(href);
   if (target === "/") return current === "/";
+  if (target === "/week/1") return current.startsWith("/week/");
   return current === target || current.startsWith(`${target}/`);
 }
 

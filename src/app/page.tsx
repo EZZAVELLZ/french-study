@@ -1,62 +1,105 @@
 import Link from "next/link";
-import { catalogSummary, grammarForWeek, itemsForWeek, LOADED_WEEKS } from "@/data/catalog";
+import { catalogSummary, grammarForWeek, itemsForWeek, LOADED_WEEKS, TARGETS } from "@/data/catalog";
 
 export default function HomePage() {
-  const weekItems = itemsForWeek(1);
-  const grammar = grammarForWeek(1);
   return (
-    <main>
-      <h1>Today’s study</h1>
+    <main className="book">
+      <p className="kicker">Ezra&apos;s French</p>
+      <h1>Contents</h1>
       <p className="lede">
-        Start with verbs, adverbs and connectors. Every item has French, English, pronunciation and an example sentence.
-        Listening is hard, so hear each word and sentence before you mark it.
+        Open a week and read it as one chapter: the new words, the sentences, then that week&apos;s grammar. Every word is
+        shown with its pronunciation, English and example sentence.
       </p>
-      <div className="notice" style={{ marginBottom: 16 }}>
-        This first version has {catalogSummary.loadedItems} real items across {LOADED_WEEKS} weeks, out of the 2,000-item
-        and 20-week targets. Later weeks are not loaded yet. Progress is saved in this browser. No sign-in is needed.
+      <div className="notice" style={{ marginBottom: 22 }}>
+        {catalogSummary.loadedItems} items are written across {LOADED_WEEKS} weeks, out of the {TARGETS.total}-item and{" "}
+        {TARGETS.weeks}-week plan. Progress is saved in this browser. No sign-in is needed.
       </div>
-      <div className="grid two">
-        <section className="card">
-          <div className="kicker">Week 1 path</div>
-          <h2>Study this week</h2>
-          <p className="muted">{weekItems.length} items, listening-first order.</p>
-          <div className="row">
-            <Link className="btn" href="/study">
-              Start study
-            </Link>
-            <Link className="btn ghost" href="/revise">
-              Revise earlier items
-            </Link>
-          </div>
-        </section>
-        <section className="card">
-          <div className="kicker">Grammar</div>
-          <h2>Two topics this week</h2>
-          <ul>
-            {grammar.map((topic) => (
-              <li key={topic.id}>
-                <Link href={`/grammar/${topic.id}`}>{topic.title}</Link>
+
+      <section className="contents-block">
+        <h2>Weeks</h2>
+        <ol className="contents-list">
+          {Array.from({ length: TARGETS.weeks }, (_, i) => i + 1).map((week) => {
+            const loaded = week <= LOADED_WEEKS;
+            const grammar = grammarForWeek(week);
+            const count = loaded ? itemsForWeek(week).length : 0;
+            return (
+              <li key={week}>
+                {loaded ? (
+                  <Link href={`/week/${week}`} className="contents-row">
+                    <span className="contents-num">{week}</span>
+                    <span>
+                      <strong>Week {week}</strong>
+                      <span className="muted">
+                        {count} words
+                        {grammar.length ? ` · ${grammar.map((topic) => topic.title).join(" · ")}` : ""}
+                      </span>
+                    </span>
+                  </Link>
+                ) : (
+                  <div className="contents-row muted">
+                    <span className="contents-num">{week}</span>
+                    <span>
+                      <strong>Week {week}</strong>
+                      <span>Not written yet</span>
+                    </span>
+                  </div>
+                )}
               </li>
-            ))}
-          </ul>
-        </section>
-        <section className="card">
-          <div className="kicker">Listening</div>
-          <h2>Daily practice</h2>
-          <p className="muted">Hear a sentence, then choose the meaning.</p>
-          <Link className="btn secondary" href="/listen">
-            Open listening
-          </Link>
-        </section>
-        <section className="card">
-          <div className="kicker">Nouns</div>
-          <h2>13 topics</h2>
-          <p className="muted">Home, food, people, work, travel and the other curriculum topics.</p>
-          <Link className="btn ghost" href="/nouns">
-            Browse nouns
-          </Link>
-        </section>
-      </div>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section className="contents-block">
+        <h2>Other chapters</h2>
+        <ol className="contents-list">
+          <li>
+            <Link href="/listen" className="contents-row">
+              <span className="contents-num">L</span>
+              <span>
+                <strong>Listening</strong>
+                <span className="muted">Daily sentences from the written weeks</span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/revise" className="contents-row">
+              <span className="contents-num">R</span>
+              <span>
+                <strong>Revision</strong>
+                <span className="muted">Earlier words, set out to read again</span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/nouns" className="contents-row">
+              <span className="contents-num">N</span>
+              <span>
+                <strong>Nouns by topic</strong>
+                <span className="muted">Home, food, people, work, travel and the other topics</span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/grammar" className="contents-row">
+              <span className="contents-num">G</span>
+              <span>
+                <strong>Grammar index</strong>
+                <span className="muted">All 18 topics, A1–A2 first</span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/progress" className="contents-row">
+              <span className="contents-num">P</span>
+              <span>
+                <strong>Progress</strong>
+                <span className="muted">What this browser has noted</span>
+              </span>
+            </Link>
+          </li>
+        </ol>
+      </section>
     </main>
   );
 }

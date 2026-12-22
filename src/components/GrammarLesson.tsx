@@ -5,7 +5,7 @@ import type { GrammarTopic } from "@/data/types";
 import { markGrammar } from "@/lib/progress";
 import { SpeakButton } from "./SpeakButton";
 
-export function GrammarLesson({ topic }: { topic: GrammarTopic }) {
+export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic; embedded?: boolean }) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [saved, setSaved] = useState(false);
   const score = topic.questions.reduce((sum, question, index) => sum + (answers[index] === question.answer ? 1 : 0), 0);
@@ -16,19 +16,19 @@ export function GrammarLesson({ topic }: { topic: GrammarTopic }) {
     setSaved(true);
   }
 
-  return (
-    <main>
+  const body = (
+    <>
       <div className="kicker">
         {topic.level} · Week {topic.week}
       </div>
-      <h1>{topic.title}</h1>
+      {embedded ? <h3>{topic.title}</h3> : <h1>{topic.title}</h1>}
       <p className="lede">{topic.summary}</p>
       {topic.sections.map((section) => (
-        <section className="card" key={section.heading} style={{ marginBottom: 12 }}>
-          <h2>{section.heading}</h2>
+        <section className="reading" key={section.heading}>
+          <h4>{section.heading}</h4>
           <p>{section.body}</p>
           {section.examples.map((example) => (
-            <div className="example" key={example.fr} style={{ marginTop: 10 }}>
+            <div className="example" key={example.fr}>
               <div>{example.fr}</div>
               <div className="muted">{example.en}</div>
               <SpeakButton text={example.fr} label="Hear" />
@@ -36,10 +36,11 @@ export function GrammarLesson({ topic }: { topic: GrammarTopic }) {
           ))}
         </section>
       ))}
-      <section className="card">
-        <h2>Check</h2>
+      <section className="reading">
+        <h4>Practice</h4>
+        <p className="muted">Answer on this page. The explanation stays above.</p>
         {topic.questions.map((question, index) => (
-          <div key={question.prompt} style={{ marginBottom: 16 }}>
+          <div key={question.prompt} className="practice-block">
             <p>
               <strong>{question.prompt}</strong>
             </p>
@@ -78,6 +79,9 @@ export function GrammarLesson({ topic }: { topic: GrammarTopic }) {
           </div>
         ) : null}
       </section>
-    </main>
+    </>
   );
+
+  if (embedded) return <div className="grammar-chapter">{body}</div>;
+  return <main>{body}</main>;
 }

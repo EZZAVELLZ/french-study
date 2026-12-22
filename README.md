@@ -1,6 +1,6 @@
 # Ezra's French study
 
-A weekly French study app: vocabulary with pronunciation and example sentences, grammar in curriculum order, daily listening, and revision.
+A weekly French book: contents, then each week as one chapter with vocabulary, sentence practice and grammar.
 
 Live site: https://ezzavellz.github.io/french-study/
 

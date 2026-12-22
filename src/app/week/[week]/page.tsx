@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { GrammarLesson } from "@/components/GrammarLesson";
+import { SentencePractice } from "@/components/SentencePractice";
+import { VocabEntry } from "@/components/VocabEntry";
 import { CATEGORY_LABELS, LOADED_WEEKS, TARGETS, weekPlan } from "@/data/catalog";
 import { CATEGORIES } from "@/data/types";
 
@@ -10,73 +13,79 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
   const { week: raw } = await params;
   const week = Number(raw);
   const plan = weekPlan(week);
+
   return (
-    <main>
-      <h1>Week {week}</h1>
-      <p className="lede">
-        Target: 100 items — 35 nouns, 10 verbs, 15 adjectives, 10 adverbs, 10 connectors, 20 expressions — plus two grammar
-        topics and daily listening.
+    <main className="book">
+      <p className="kicker">
+        <Link href="/">Contents</Link>
+        {" · "}
+        Week {week}
       </p>
-      <div className="row" style={{ marginBottom: 16 }}>
-        {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
-          <Link key={n} className="badge" href={`/week/${n}`}>
-            {n}
-          </Link>
-        ))}
-      </div>
+      <h1>Week {week}</h1>
       {!plan.loaded ? (
-        <div className="notice">Week {week} is part of the 20-week plan, but its vocabulary is not loaded yet.</div>
+        <>
+          <p className="lede">This week is part of the 20-week plan, but it is not written yet.</p>
+          <p>
+            <Link href="/">Back to contents</Link>
+          </p>
+        </>
       ) : (
         <>
-          <div className="row" style={{ marginBottom: 16 }}>
-            <Link className="btn" href={`/study/${week}`}>
-              Study week {week}
-            </Link>
-            <Link className="btn ghost" href="/listen">
-              Listening
-            </Link>
-          </div>
-          {CATEGORIES.map((category) => (
-            <section className="card" key={category} style={{ marginBottom: 12 }}>
-              <h2>
-                {CATEGORY_LABELS[category]} · {plan.byCategory[category].length} / {plan.targets[category]}
-              </h2>
-              <div className="list">
+          <p className="lede">
+            Read this week in order. The words come first, then the sentences, then the two grammar topics.
+          </p>
+          <nav className="chapter-nav" aria-label="Week sections">
+            <a href="#vocabulary">1. New vocabulary</a>
+            <a href="#sentences">2. Sentence practice</a>
+            <a href="#grammar">3. Grammar practice</a>
+          </nav>
+
+          <section id="vocabulary" className="chapter-section">
+            <h2>1. New vocabulary</h2>
+            <p className="lede">
+              {plan.items.length} words and expressions. French, pronunciation, English and the example sentence are shown
+              together.
+            </p>
+            {CATEGORIES.map((category) => (
+              <div key={category} className="vocab-group">
+                <h3>
+                  {CATEGORY_LABELS[category]} · {plan.byCategory[category].length}
+                </h3>
                 {plan.byCategory[category].map((item) => (
-                  <div className="item-row" key={item.id}>
-                    <div>
-                      <strong>{item.french}</strong>
-                      <div className="muted small">
-                        {item.pronunciation} · {item.english}
-                      </div>
-                      <div className="small">{item.exampleFr}</div>
-                    </div>
-                  </div>
+                  <VocabEntry key={item.id} item={item} />
                 ))}
               </div>
-            </section>
-          ))}
-          <section className="card">
-            <h2>Grammar</h2>
+            ))}
+          </section>
+
+          <section id="sentences" className="chapter-section">
+            <h2>2. Sentence practice</h2>
+            <SentencePractice items={plan.items} />
+          </section>
+
+          <section id="grammar" className="chapter-section">
+            <h2>3. Grammar practice</h2>
             {plan.grammar.length === 0 ? (
-              <p className="muted">No new grammar topic is assigned to this loaded week.</p>
+              <p className="muted">No new grammar topic is assigned to this week.</p>
             ) : (
-              <ul>
-                {plan.grammar.map((topic) => (
-                  <li key={topic.id}>
-                    <Link href={`/grammar/${topic.id}`}>{topic.title}</Link>
-                  </li>
-                ))}
-              </ul>
+              plan.grammar.map((topic) => <GrammarLesson key={topic.id} topic={topic} embedded />)
             )}
           </section>
+
+          <p className="chapter-end">
+            <Link href="/">Back to contents</Link>
+            {week < LOADED_WEEKS ? (
+              <>
+                {" · "}
+                <Link href={`/week/${week + 1}`}>Week {week + 1}</Link>
+              </>
+            ) : null}
+          </p>
         </>
       )}
-      {week > LOADED_WEEKS ? null : (
-        <p className="muted small" style={{ marginTop: 16 }}>
-          Weeks 1–{LOADED_WEEKS} are loaded. The full plan is 20 weeks.
-        </p>
-      )}
+      {week <= LOADED_WEEKS ? (
+        <p className="muted small">Weeks 1–{LOADED_WEEKS} are written. The full plan is 20 weeks.</p>
+      ) : null}
     </main>
   );
 }

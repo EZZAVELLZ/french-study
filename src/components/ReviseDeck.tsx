@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { StudyDeck } from "./StudyDeck";
+import { VocabEntry } from "./VocabEntry";
 import type { VocabItem } from "@/data/types";
 import { readProgress } from "@/lib/progress";
 
@@ -23,17 +23,25 @@ export function ReviseDeck({ items }: { items: VocabItem[] }) {
     setDue(queue.length ? queue : fallback);
   }, [items]);
 
-  if (due === null) return <p>Loading revision…</p>;
+  if (due === null) return <p>Opening revision…</p>;
   if (due.length === 0) {
     return (
-      <div className="card">
+      <main className="book">
         <h1>Revision</h1>
-        <p>Study a few items first. Earlier weeks then come back here for review.</p>
-        <Link className="btn" href="/study">
-          Start week 1
+        <p className="lede">Read a week first. Noted words then come back here, set out in full.</p>
+        <Link className="btn" href="/week/1">
+          Open week 1
         </Link>
-      </div>
+      </main>
     );
   }
-  return <StudyDeck items={due} title="Revision" />;
+  return (
+    <main className="book">
+      <h1>Revision</h1>
+      <p className="lede">Earlier words, with pronunciation, English and the example sentence together.</p>
+      {due.map((item) => (
+        <VocabEntry key={item.id} item={item} />
+      ))}
+    </main>
+  );
 }
