@@ -119,6 +119,37 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 .grammar-chapter { margin: 0 0 28px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .practice-block { margin: 0 0 16px; }
 .chapter-end { margin: 12px 0 20px; }
+.verb-forms { margin: 12px 0 4px; }
+.paradigm { margin: 0 0 12px; }
+.paradigm-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.paradigm h4 { margin: 0; font-size: 1rem; }
+.paradigm dl { margin: 8px 0 0; }
+.paradigm-row {
+  display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px;
+  padding: 4px 0; border-bottom: 1px solid var(--line);
+}
+.paradigm dt { font-family: ui-sans-serif, system-ui, sans-serif; color: var(--navy); font-size: 0.92rem; }
+.paradigm dd { margin: 0; }
+.fold { margin: 0 0 16px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.fold > summary {
+  cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 8px 0;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "▸ "; color: var(--burgundy); }
+.fold[open] > summary::before { content: "▾ "; }
+.fold-body { padding: 4px 0 8px; }
+.vocab-table {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 8px;
+  margin: 8px 0 12px;
+}
+.word-btn {
+  background: #fffdf8; border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 8px; cursor: pointer; text-align: left; color: var(--ink);
+}
+.word-btn.open { border-color: var(--burgundy); background: #fbecea; }
+.form-card { margin: 0 0 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.form-name { font-size: 1.15rem; }
 
 .bottom {
   position: fixed; left: 0; right: 0; bottom: 0; background: #fffdf8ee;

@@ -1,6 +1,6 @@
 # Ezra's French study
 
-A weekly French book: contents, then each week as one chapter with vocabulary, sentence practice and grammar.
+A weekly French book: contents, then each week as one chapter with vocabulary, sentence practice and grammar. Each new verb shows its forms for je, tu, il/elle/on, nous, vous and ils/elles. Words open from a table, sections can be folded, and grammar practice asks which word is the subject, the verb, the object, or the past participle.
 
 Live site: https://ezzavellz.github.io/french-study/
 

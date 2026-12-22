@@ -11,12 +11,18 @@ export const grammarTopics: GrammarTopic[] = [
     sections: [
       {
         heading: "Definite articles",
-        body: "le is masculine singular, la is feminine singular, l' is used before a vowel or mute h, and les is plural for both genders.",
+        body: "le is masculine singular, la is feminine singular, l' is used before a vowel or mute h, and les is plural for both genders. An article is the little word before a noun.",
         examples: [
           { fr: "le train", en: "the train" },
           { fr: "la gare", en: "the station" },
           { fr: "l'eau", en: "the water" },
           { fr: "les clés", en: "the keys" },
+        ],
+        forms: [
+          { form: "le", meaning: "the, with a masculine singular noun", fr: "Le train arrive à midi.", en: "The train arrives at noon." },
+          { form: "la", meaning: "the, with a feminine singular noun", fr: "La gare est près d'ici.", en: "The station is near here." },
+          { form: "l'", meaning: "the, before a vowel or mute h", fr: "L'eau est froide.", en: "The water is cold." },
+          { form: "les", meaning: "the, with a plural noun", fr: "Les clés sont sur la table.", en: "The keys are on the table." },
         ],
       },
       {
@@ -27,6 +33,11 @@ export const grammarTopics: GrammarTopic[] = [
           { fr: "une maison", en: "a house" },
           { fr: "des amis", en: "some friends" },
         ],
+        forms: [
+          { form: "un", meaning: "a or an, with a masculine noun", fr: "Je veux un café.", en: "I want a coffee." },
+          { form: "une", meaning: "a or an, with a feminine noun", fr: "C'est une grande maison.", en: "It is a big house." },
+          { form: "des", meaning: "some, with a plural noun", fr: "J'ai des amis à Lyon.", en: "I have some friends in Lyon." },
+        ],
       },
     ],
     questions: [
@@ -34,6 +45,20 @@ export const grammarTopics: GrammarTopic[] = [
       { prompt: "Which article goes with train?", options: ["la", "le", "une"], answer: 1 },
       { prompt: "How do you say 'the water'?", options: ["le eau", "la eau", "l'eau"], answer: 2 },
       { prompt: "What is the plural of le billet?", options: ["les billets", "des billet", "le billets"], answer: 0 },
+    ],
+    partQuestions: [
+      {
+        prompt: "In « La maison est grande », which word is the article?",
+        explain: "The article is the little word before a noun. It is the word that means the, a, or some.",
+        options: ["La", "maison", "grande"],
+        answer: 0,
+      },
+      {
+        prompt: "In « La maison est grande », which word is the noun?",
+        explain: "The noun is the person, place, or thing. Here it is the thing being described.",
+        options: ["La", "maison", "est"],
+        answer: 1,
+      },
     ],
   },
   {
@@ -46,10 +71,18 @@ export const grammarTopics: GrammarTopic[] = [
     sections: [
       {
         heading: "Regular -er verbs",
-        body: "parler: je parle, tu parles, il/elle parle, nous parlons, vous parlez, ils/elles parlent.",
+        body: "parler: je parle, tu parles, il/elle parle, nous parlons, vous parlez, ils/elles parlent. The conjugated verb is the form that changes with the subject.",
         examples: [
           { fr: "Je parle français.", en: "I speak French." },
           { fr: "Nous parlons souvent.", en: "We often talk." },
+        ],
+        forms: [
+          { form: "je parle", meaning: "I speak", fr: "Je parle français.", en: "I speak French." },
+          { form: "tu parles", meaning: "you speak", fr: "Tu parles anglais ?", en: "Do you speak English?" },
+          { form: "il/elle/on parle", meaning: "he, she, or one speaks", fr: "Elle parle lentement.", en: "She speaks slowly." },
+          { form: "nous parlons", meaning: "we speak", fr: "Nous parlons souvent.", en: "We often talk." },
+          { form: "vous parlez", meaning: "you speak", fr: "Vous parlez français ?", en: "Do you speak French?" },
+          { form: "ils/elles parlent", meaning: "they speak", fr: "Ils parlent de Paris.", en: "They are talking about Paris." },
         ],
       },
       {
@@ -62,6 +95,13 @@ export const grammarTopics: GrammarTopic[] = [
           { fr: "Je fais du café.", en: "I make coffee." },
           { fr: "Je prends le train.", en: "I take the train." },
         ],
+        forms: [
+          { form: "je suis", meaning: "I am", fr: "Je suis prêt.", en: "I am ready." },
+          { form: "j'ai", meaning: "I have", fr: "J'ai le temps.", en: "I have time." },
+          { form: "je vais", meaning: "I go", fr: "Je vais au travail.", en: "I go to work." },
+          { form: "je fais", meaning: "I do or I make", fr: "Je fais du café.", en: "I make coffee." },
+          { form: "je prends", meaning: "I take", fr: "Je prends le train.", en: "I take the train." },
+        ],
       },
     ],
     questions: [
@@ -69,6 +109,26 @@ export const grammarTopics: GrammarTopic[] = [
       { prompt: "Complete: Nous _____ français.", options: ["parle", "parlons", "parlez"], answer: 1 },
       { prompt: "Complete: Elle _____ un café.", options: ["prends", "prend", "prenez"], answer: 1 },
       { prompt: "Which form matches 'they are'?", options: ["ils sont", "ils est", "ils ont"], answer: 0 },
+    ],
+    partQuestions: [
+      {
+        prompt: "In « Je vais au travail », which word is the conjugated verb?",
+        explain: "The conjugated verb is the verb form that changes with the subject. The subject here is je, so the verb is the form that goes with je.",
+        options: ["Je", "vais", "travail"],
+        answer: 1,
+      },
+      {
+        prompt: "In « Je vais au travail », which word is the subject?",
+        explain: "The subject is the person or thing that does the action. Ask: who goes?",
+        options: ["Je", "vais", "au"],
+        answer: 0,
+      },
+      {
+        prompt: "In « Je fais du café », which word is the object?",
+        explain: "The object is the person or thing that receives the action. Ask: what do I make?",
+        options: ["Je", "fais", "café"],
+        answer: 2,
+      },
     ],
   },
   {
@@ -81,10 +141,20 @@ export const grammarTopics: GrammarTopic[] = [
     sections: [
       {
         heading: "With avoir",
-        body: "Most verbs use avoir: j'ai parlé, tu as mangé, il a pris.",
+        body: "Most verbs use avoir plus a past participle: j'ai parlé, tu as mangé, il a pris. The past participle is the second verb form, like taken in I have taken.",
         examples: [
           { fr: "J'ai pris le train.", en: "I took the train." },
           { fr: "Nous avons mangé au restaurant.", en: "We ate at the restaurant." },
+        ],
+        forms: [
+          { form: "parlé", meaning: "spoken, talked", fr: "J'ai parlé avec Marie.", en: "I spoke with Marie." },
+          { form: "mangé", meaning: "eaten", fr: "Nous avons mangé au restaurant.", en: "We ate at the restaurant." },
+          { form: "pris", meaning: "taken", fr: "J'ai pris le train.", en: "I took the train." },
+          { form: "bu", meaning: "drunk", fr: "J'ai bu de l'eau.", en: "I drank some water." },
+          { form: "lu", meaning: "read", fr: "J'ai lu le journal.", en: "I read the newspaper." },
+          { form: "écrit", meaning: "written", fr: "J'ai écrit un message.", en: "I wrote a message." },
+          { form: "vu", meaning: "seen", fr: "J'ai vu mes parents.", en: "I saw my parents." },
+          { form: "fait", meaning: "done, made", fr: "J'ai fait du café.", en: "I made coffee." },
         ],
       },
       {
@@ -94,6 +164,13 @@ export const grammarTopics: GrammarTopic[] = [
           { fr: "Elle est venue de Paris.", en: "She came from Paris." },
           { fr: "Ils sont partis tôt.", en: "They left early." },
         ],
+        forms: [
+          { form: "allé / allée", meaning: "gone", fr: "Elle est allée à Paris.", en: "She went to Paris." },
+          { form: "venu / venue", meaning: "come", fr: "Elle est venue de Paris.", en: "She came from Paris." },
+          { form: "parti / partie", meaning: "left", fr: "Ils sont partis tôt.", en: "They left early." },
+          { form: "arrivé / arrivée", meaning: "arrived", fr: "Elle est arrivée à midi.", en: "She arrived at noon." },
+          { form: "resté / restée", meaning: "stayed", fr: "Elle est restée à la maison.", en: "She stayed at home." },
+        ],
       },
     ],
     questions: [
@@ -101,6 +178,26 @@ export const grammarTopics: GrammarTopic[] = [
       { prompt: "Complete: Elle _____ à Paris.", options: ["a allée", "est allée", "est allé"], answer: 1 },
       { prompt: "Which auxiliary does manger use?", options: ["avoir", "être", "aller"], answer: 0 },
       { prompt: "Complete: Ils _____ tôt.", options: ["ont parti", "sont partis", "sont parti"], answer: 1 },
+    ],
+    partQuestions: [
+      {
+        prompt: "In « J'ai pris le train », which word is the past participle?",
+        explain: "The past participle is the second verb form in the past tense. It is the form that means taken, spoken, or gone. It does not change with je, tu, or il when the helping verb is avoir.",
+        options: ["ai", "pris", "train"],
+        answer: 1,
+      },
+      {
+        prompt: "In « J'ai pris le train », which word is the conjugated verb?",
+        explain: "The conjugated verb is the helping verb that changes with the subject. Here j' goes with ai.",
+        options: ["ai", "pris", "le"],
+        answer: 0,
+      },
+      {
+        prompt: "In « J'ai pris le train », which word is the object?",
+        explain: "The object is the person or thing that receives the action. Ask: what did I take?",
+        options: ["ai", "pris", "train"],
+        answer: 2,
+      },
     ],
   },
   {
@@ -113,10 +210,19 @@ export const grammarTopics: GrammarTopic[] = [
     sections: [
       {
         heading: "Form",
-        body: "je vais + infinitive. Use it for plans and things about to happen.",
+        body: "The futur proche uses aller in the present, then the infinitive. The infinitive is the dictionary form of the verb, the form that means to take or to leave.",
         examples: [
           { fr: "Je vais prendre le train.", en: "I am going to take the train." },
           { fr: "Nous allons partir demain.", en: "We are going to leave tomorrow." },
+        ],
+        forms: [
+          { form: "je vais", meaning: "I am going to", fr: "Je vais prendre le train.", en: "I am going to take the train." },
+          { form: "tu vas", meaning: "you are going to", fr: "Tu vas partir demain ?", en: "Are you going to leave tomorrow?" },
+          { form: "il/elle/on va", meaning: "he, she, or one is going to", fr: "Elle va arriver bientôt.", en: "She is going to arrive soon." },
+          { form: "nous allons", meaning: "we are going to", fr: "Nous allons partir demain.", en: "We are going to leave tomorrow." },
+          { form: "vous allez", meaning: "you are going to", fr: "Vous allez prendre le bus ?", en: "Are you going to take the bus?" },
+          { form: "ils/elles vont", meaning: "they are going to", fr: "Ils vont arriver bientôt.", en: "They are going to arrive soon." },
+          { form: "prendre", meaning: "to take, the infinitive", fr: "Je vais prendre le train.", en: "I am going to take the train." },
         ],
       },
     ],
@@ -124,6 +230,26 @@ export const grammarTopics: GrammarTopic[] = [
       { prompt: "How do you say 'I am going to take the train'?", options: ["Je prends le train.", "Je vais prendre le train.", "J'ai pris le train."], answer: 1 },
       { prompt: "Complete: Ils _____ arriver bientôt.", options: ["vont", "allez", "va"], answer: 0 },
       { prompt: "What follows aller in the futur proche?", options: ["a past participle", "an infinitive", "a noun only"], answer: 1 },
+    ],
+    partQuestions: [
+      {
+        prompt: "In « Je vais prendre le train », which word is the conjugated verb?",
+        explain: "The conjugated verb is the form of aller that changes with the subject. Je goes with vais.",
+        options: ["vais", "prendre", "train"],
+        answer: 0,
+      },
+      {
+        prompt: "In « Je vais prendre le train », which word is the infinitive?",
+        explain: "The infinitive is the dictionary form of the verb. It is the to-form: to take, to leave, to speak. It does not change with the subject.",
+        options: ["vais", "prendre", "le"],
+        answer: 1,
+      },
+      {
+        prompt: "In « Je vais prendre le train », which word is the object?",
+        explain: "The object is the person or thing that receives the action. Ask: what am I going to take?",
+        options: ["vais", "prendre", "train"],
+        answer: 2,
+      },
     ],
   },
   {
@@ -141,12 +267,35 @@ export const grammarTopics: GrammarTopic[] = [
           { fr: "Quand j'étais enfant, j'habitais à Lyon.", en: "When I was a child, I lived in Lyon." },
           { fr: "Il pleuvait quand nous sommes sortis.", en: "It was raining when we went out." },
         ],
+        forms: [
+          { form: "je parlais", meaning: "I was speaking, I used to speak", fr: "Je parlais souvent avec elle.", en: "I used to speak with her often." },
+          { form: "tu parlais", meaning: "you were speaking", fr: "Tu parlais de ton voyage.", en: "You were talking about your trip." },
+          { form: "il/elle/on parlait", meaning: "he, she, or one was speaking", fr: "Elle parlait lentement.", en: "She was speaking slowly." },
+          { form: "nous parlions", meaning: "we were speaking", fr: "Nous parlions de Paris.", en: "We were talking about Paris." },
+          { form: "vous parliez", meaning: "you were speaking", fr: "Vous parliez anglais ?", en: "Were you speaking English?" },
+          { form: "ils/elles parlaient", meaning: "they were speaking", fr: "Ils parlaient encore.", en: "They were still talking." },
+          { form: "j'étais", meaning: "I was", fr: "Quand j'étais enfant, j'habitais à Lyon.", en: "When I was a child, I lived in Lyon." },
+        ],
       },
     ],
     questions: [
       { prompt: "Complete: Quand j'_____ enfant…", options: ["étais", "ai été", "suis"], answer: 0 },
       { prompt: "The imparfait is mainly used for…", options: ["a completed sudden action", "background and habits", "orders"], answer: 1 },
       { prompt: "Complete: Nous _____ souvent au cinéma.", options: ["allions", "allons", "sommes allés"], answer: 0 },
+    ],
+    partQuestions: [
+      {
+        prompt: "In « J'habitais à Lyon », which word is the conjugated verb?",
+        explain: "The conjugated verb is the verb form that changes with the subject. In the imparfait, that form often ends in -ais, -ait, or -ions.",
+        options: ["habitais", "à", "Lyon"],
+        answer: 0,
+      },
+      {
+        prompt: "In « Il pleuvait », which word is the subject?",
+        explain: "The subject is the person or thing that the verb is about. Ask: who or what was raining? In French, weather uses il.",
+        options: ["Il", "pleuvait"],
+        answer: 0,
+      },
     ],
   },
   {
@@ -178,6 +327,20 @@ export const grammarTopics: GrammarTopic[] = [
       { prompt: "Make negative: Je comprends.", options: ["Je ne comprends pas.", "Je pas comprends.", "Ne je comprends."], answer: 0 },
       { prompt: "What does Je ne sors jamais mean?", options: ["I always go out.", "I never go out.", "I no longer go out."], answer: 1 },
       { prompt: "Complete: Il _____ pas ici.", options: ["n'est", "ne est", "est ne"], answer: 0 },
+    ],
+    partQuestions: [
+      {
+        prompt: "In « Je ne comprends pas », which word is the conjugated verb?",
+        explain: "The conjugated verb is the verb form that changes with the subject. The negative words sit around it.",
+        options: ["ne", "comprends", "pas"],
+        answer: 1,
+      },
+      {
+        prompt: "In « Je ne comprends pas », which words make the sentence negative?",
+        explain: "A negative sentence says that something is not true. In careful French, ne and pas together mean not.",
+        options: ["Je and comprends", "ne and pas", "comprends and pas"],
+        answer: 1,
+      },
     ],
   },
   {
@@ -211,6 +374,20 @@ export const grammarTopics: GrammarTopic[] = [
       { prompt: "What does Où est la gare ? ask?", options: ["When is the station open?", "Where is the station?", "How much is the station?"], answer: 1 },
       { prompt: "Complete: _____ ça coûte ?", options: ["Combien", "Où", "Qui"], answer: 0 },
     ],
+    partQuestions: [
+      {
+        prompt: "In « Où est la gare ? », which word is the question word?",
+        explain: "A question word asks for a particular piece of information, such as where, when, or how much.",
+        options: ["Où", "est", "gare"],
+        answer: 0,
+      },
+      {
+        prompt: "In « Où est la gare ? », which word is the conjugated verb?",
+        explain: "The conjugated verb is the verb form that changes with the subject. Here the subject is la gare, so the verb is est.",
+        options: ["Où", "est", "gare"],
+        answer: 1,
+      },
+    ],
   },
   {
     id: "object-pronouns",
@@ -240,6 +417,26 @@ export const grammarTopics: GrammarTopic[] = [
       { prompt: "Replace le train: Je prends le train.", options: ["Je le prends.", "Je lui prends.", "Je les prends."], answer: 0 },
       { prompt: "Replace mes clés: Je cherche mes clés.", options: ["Je le cherche.", "Je la cherche.", "Je les cherche."], answer: 2 },
       { prompt: "Je _____ parle. (to Marie)", options: ["la", "lui", "les"], answer: 1 },
+    ],
+    partQuestions: [
+      {
+        prompt: "In « Je prends le train », which word is the object?",
+        explain: "The object is the person or thing that receives the action. Ask: what do I take?",
+        options: ["Je", "prends", "train"],
+        answer: 2,
+      },
+      {
+        prompt: "In « Je le prends », which word is the object pronoun?",
+        explain: "An object pronoun is a short word that replaces the object, such as it, him, or them. It usually sits before the verb.",
+        options: ["Je", "le", "prends"],
+        answer: 1,
+      },
+      {
+        prompt: "In « Je le prends », which word is the conjugated verb?",
+        explain: "The conjugated verb is the verb form that changes with the subject. The pronoun le comes just before it.",
+        options: ["Je", "le", "prends"],
+        answer: 2,
+      },
     ],
   },
   {

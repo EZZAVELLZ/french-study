@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { Fold } from "@/components/Fold";
 import { GrammarLesson } from "@/components/GrammarLesson";
 import { SentencePractice } from "@/components/SentencePractice";
-import { VocabEntry } from "@/components/VocabEntry";
+import { VocabTable } from "@/components/VocabTable";
 import { CATEGORY_LABELS, LOADED_WEEKS, TARGETS, weekPlan } from "@/data/catalog";
 import { CATEGORIES } from "@/data/types";
 
@@ -32,7 +33,8 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
       ) : (
         <>
           <p className="lede">
-            Read this week in order. The words come first, then the sentences, then the two grammar topics.
+            Read this week in order. The words come first, then the sentences, then the two grammar topics. Open a section,
+            or close it, with its heading.
           </p>
           <nav className="chapter-nav" aria-label="Week sections">
             <a href="#vocabulary">1. New vocabulary</a>
@@ -40,37 +42,33 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
             <a href="#grammar">3. Grammar practice</a>
           </nav>
 
-          <section id="vocabulary" className="chapter-section">
-            <h2>1. New vocabulary</h2>
+          <Fold title="1. New vocabulary" id="vocabulary" className="chapter-section">
             <p className="lede">
-              {plan.items.length} words and expressions. French, pronunciation, English and the example sentence are shown
-              together.
+              {plan.items.length} words and expressions. Click a word to see its meaning, pronunciation and example. Each
+              verb also shows its forms for je, tu, il/elle/on, nous, vous and ils/elles.
             </p>
             {CATEGORIES.map((category) => (
-              <div key={category} className="vocab-group">
-                <h3>
-                  {CATEGORY_LABELS[category]} · {plan.byCategory[category].length}
-                </h3>
-                {plan.byCategory[category].map((item) => (
-                  <VocabEntry key={item.id} item={item} />
-                ))}
-              </div>
+              <Fold
+                key={category}
+                title={`${CATEGORY_LABELS[category]} · ${plan.byCategory[category].length}`}
+                className="vocab-group"
+              >
+                <VocabTable items={plan.byCategory[category]} />
+              </Fold>
             ))}
-          </section>
+          </Fold>
 
-          <section id="sentences" className="chapter-section">
-            <h2>2. Sentence practice</h2>
+          <Fold title="2. Sentence practice" id="sentences" className="chapter-section">
             <SentencePractice items={plan.items} />
-          </section>
+          </Fold>
 
-          <section id="grammar" className="chapter-section">
-            <h2>3. Grammar practice</h2>
+          <Fold title="3. Grammar practice" id="grammar" className="chapter-section">
             {plan.grammar.length === 0 ? (
               <p className="muted">No new grammar topic is assigned to this week.</p>
             ) : (
               plan.grammar.map((topic) => <GrammarLesson key={topic.id} topic={topic} embedded />)
             )}
-          </section>
+          </Fold>
 
           <p className="chapter-end">
             <Link href="/">Back to contents</Link>

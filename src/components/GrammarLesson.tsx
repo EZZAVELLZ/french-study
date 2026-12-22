@@ -1,51 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import type { GrammarTopic } from "@/data/types";
+import type { GrammarQuestion, GrammarTopic } from "@/data/types";
 import { markGrammar } from "@/lib/progress";
+import { Fold } from "./Fold";
 import { SpeakButton } from "./SpeakButton";
 
-export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic; embedded?: boolean }) {
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [saved, setSaved] = useState(false);
-  const score = topic.questions.reduce((sum, question, index) => sum + (answers[index] === question.answer ? 1 : 0), 0);
-  const complete = Object.keys(answers).length === topic.questions.length;
-
-  function save() {
-    markGrammar(topic.id, score);
-    setSaved(true);
-  }
-
-  const body = (
+function QuestionList({
+  questions,
+  answers,
+  onAnswer,
+  offset,
+}: {
+  questions: GrammarQuestion[];
+  answers: Record<number, number>;
+  onAnswer: (index: number, option: number) => void;
+  offset: number;
+}) {
+  return (
     <>
-      <div className="kicker">
-        {topic.level} · Week {topic.week}
-      </div>
-      {embedded ? <h3>{topic.title}</h3> : <h1>{topic.title}</h1>}
-      <p className="lede">{topic.summary}</p>
-      {topic.sections.map((section) => (
-        <section className="reading" key={section.heading}>
-          <h4>{section.heading}</h4>
-          <p>{section.body}</p>
-          {section.examples.map((example) => (
-            <div className="example" key={example.fr}>
-              <div>{example.fr}</div>
-              <div className="muted">{example.en}</div>
-              <SpeakButton text={example.fr} label="Hear" />
-            </div>
-          ))}
-        </section>
-      ))}
-      <section className="reading">
-        <h4>Practice</h4>
-        <p className="muted">Answer on this page. The explanation stays above.</p>
-        {topic.questions.map((question, index) => (
+      {questions.map((question, index) => {
+        const answerIndex = offset + index;
+        const chosen = answers[answerIndex];
+        return (
           <div key={question.prompt} className="practice-block">
             <p>
               <strong>{question.prompt}</strong>
             </p>
+            {question.explain ? <p className="muted">{question.explain}</p> : null}
             {question.options.map((option, optionIndex) => {
-              const chosen = answers[index];
               const className =
                 chosen === undefined
                   ? "choice"
@@ -59,29 +42,99 @@ export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic
                   key={option}
                   type="button"
                   className={className}
-                  onClick={() => setAnswers((current) => ({ ...current, [index]: optionIndex }))}
+                  onClick={() => onAnswer(answerIndex, optionIndex)}
                 >
                   {option}
                 </button>
               );
             })}
           </div>
-        ))}
-        {complete ? (
-          <div className="row">
-            <span>
-              Score: {score} / {topic.questions.length}
-            </span>
-            <button className="btn" type="button" onClick={save}>
-              Save progress
-            </button>
-            {saved ? <span className="muted">Saved.</span> : null}
-          </div>
-        ) : null}
-      </section>
+        );
+      })}
+    </>
+  );
+}
+
+export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic; embedded?: boolean }) {
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [saved, setSaved] = useState(false);
+  const partQuestions = topic.partQuestions ?? [];
+  const allQuestions = [...topic.questions, ...partQuestions];
+  const score = allQuestions.reduce((sum, question, index) => sum + (answers[index] === question.answer ? 1 : 0), 0);
+  const complete = Object.keys(answers).length === allQuestions.length;
+
+  function save() {
+    markGrammar(topic.id, score);
+    setSaved(true);
+  }
+
+  const body = (
+    <>
+      <div className="kicker">
+        {topic.level} · Week {topic.week}
+      </div>
+      {embedded ? null : <h1>{topic.title}</h1>}
+      <p className="lede">{topic.summary}</p>
+      {topic.sections.map((section) => (
+        <Fold title={section.heading} key={section.heading} className="reading">
+          <p>{section.body}</p>
+          {section.forms?.map((item) => (
+            <div className="form-card" key={item.form}>
+              <div className="form-name">{item.form}</div>
+              <div className="muted">{item.meaning}</div>
+              <div className="example">
+                <div>{item.fr}</div>
+                <div className="muted">{item.en}</div>
+              </div>
+              <SpeakButton text={item.fr} label="Hear" />
+            </div>
+          ))}
+          {section.examples.map((example) => (
+            <div className="example" key={example.fr}>
+              <div>{example.fr}</div>
+              <div className="muted">{example.en}</div>
+              <SpeakButton text={example.fr} label="Hear" />
+            </div>
+          ))}
+        </Fold>
+      ))}
+      <Fold title="Practice">
+        <p className="muted">Answer on this page. The explanation stays above.</p>
+        <QuestionList questions={topic.questions} answers={answers} onAnswer={(index, option) => setAnswers((current) => ({ ...current, [index]: option }))} offset={0} />
+      </Fold>
+      {partQuestions.length ? (
+        <Fold title="Find the parts">
+          <p className="muted">
+            Each question names a part of the sentence and explains that name in plain English. Choose the word that matches.
+          </p>
+          <QuestionList
+            questions={partQuestions}
+            answers={answers}
+            onAnswer={(index, option) => setAnswers((current) => ({ ...current, [index]: option }))}
+            offset={topic.questions.length}
+          />
+        </Fold>
+      ) : null}
+      {complete ? (
+        <div className="row">
+          <span>
+            Score: {score} / {allQuestions.length}
+          </span>
+          <button className="btn" type="button" onClick={save}>
+            Save progress
+          </button>
+          {saved ? <span className="muted">Saved.</span> : null}
+        </div>
+      ) : null}
     </>
   );
 
-  if (embedded) return <div className="grammar-chapter">{body}</div>;
+  if (embedded) {
+    return (
+      <Fold title={topic.title} className="grammar-chapter">
+        {body}
+      </Fold>
+    );
+  }
   return <main>{body}</main>;
 }

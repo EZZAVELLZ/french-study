@@ -71,8 +71,16 @@ export type VocabItem = {
 
 export type GrammarQuestion = {
   prompt: string;
+  explain?: string;
   options: string[];
   answer: number;
+};
+
+export type GrammarForm = {
+  form: string;
+  meaning: string;
+  fr: string;
+  en: string;
 };
 
 export type GrammarTopic = {
@@ -82,8 +90,9 @@ export type GrammarTopic = {
   title: string;
   week: number;
   summary: string;
-  sections: { heading: string; body: string; examples: { fr: string; en: string }[] }[];
+  sections: { heading: string; body: string; examples: { fr: string; en: string }[]; forms?: GrammarForm[] }[];
   questions: GrammarQuestion[];
+  partQuestions?: GrammarQuestion[];
 };
 
 export type ListeningSession = {

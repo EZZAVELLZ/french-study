@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { VocabItem } from "@/data/types";
 import { markItem, readProgress } from "@/lib/progress";
 import { SpeakButton } from "./SpeakButton";
+import { VerbForms } from "./VerbForms";
 
 export function VocabEntry({ item }: { item: VocabItem }) {
   const [noted, setNoted] = useState(false);
@@ -32,6 +33,7 @@ export function VocabEntry({ item }: { item: VocabItem }) {
       </div>
       <p className="entry-english">{item.english}</p>
       {item.construction ? <p className="muted small">Construction: {item.construction}</p> : null}
+      {item.category === "verb" ? <VerbForms french={item.french} week={item.week} /> : null}
       <div className="example">
         <div>{item.exampleFr}</div>
         <div className="muted">{item.exampleEn}</div>
