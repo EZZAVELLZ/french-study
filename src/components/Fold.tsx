@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export function Fold({
   title,
   children,
-  open = true,
+  open = false,
   id,
   className,
 }: {
@@ -14,7 +14,7 @@ export function Fold({
   className?: string;
 }) {
   return (
-    <details className={`fold ${className ?? ""}`} id={id} open={open}>
+    <details className={`fold ${className ?? ""}`} id={id} {...(open ? { open: true } : {})}>
       <summary>{title}</summary>
       <div className="fold-body">{children}</div>
     </details>

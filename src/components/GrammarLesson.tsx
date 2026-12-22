@@ -76,7 +76,7 @@ export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic
       {embedded ? null : <h1>{topic.title}</h1>}
       <p className="lede">{topic.summary}</p>
       {topic.sections.map((section) => (
-        <Fold title={section.heading} key={section.heading} className="reading">
+        <Fold title={section.heading} key={section.heading} className="reading" open={!embedded}>
           <p>{section.body}</p>
           {section.forms?.map((item) => (
             <div className="form-card" key={item.form}>
@@ -98,12 +98,12 @@ export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic
           ))}
         </Fold>
       ))}
-      <Fold title="Practice">
+      <Fold title="Practice" open={!embedded}>
         <p className="muted">Answer on this page. The explanation stays above.</p>
         <QuestionList questions={topic.questions} answers={answers} onAnswer={(index, option) => setAnswers((current) => ({ ...current, [index]: option }))} offset={0} />
       </Fold>
       {partQuestions.length ? (
-        <Fold title="Find the parts">
+        <Fold title="Find the parts" open={!embedded}>
           <p className="muted">
             Each question names a part of the sentence and explains that name in plain English. Choose the word that matches.
           </p>

@@ -35,7 +35,8 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
         <>
           <p className="lede">
             Read this week in order. The words come first, then the sentences, then the two grammar topics. The sentences
-            repeat a small set of phrases, with one change at a time. Open a section, or close it, with its heading.
+            repeat a small set of phrases, with one change at a time. Each section starts closed. Open one with its
+            heading.
           </p>
           <nav className="chapter-nav" aria-label="Week sections">
             <a href="#vocabulary">1. New vocabulary</a>
