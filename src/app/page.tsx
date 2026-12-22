@@ -63,6 +63,15 @@ export default function HomePage() {
             </Link>
           </li>
           <li>
+            <Link href="/quiz" className="contents-row">
+              <span className="contents-num">Q</span>
+              <span>
+                <strong>Quiz</strong>
+                <span className="muted">Flashcards for A1, A2, or B1</span>
+              </span>
+            </Link>
+          </li>
+          <li>
             <Link href="/revise" className="contents-row">
               <span className="contents-num">R</span>
               <span>

@@ -155,7 +155,7 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 .bottom {
   position: fixed; left: 0; right: 0; bottom: 0; background: #fffdf8ee;
   border-top: 1px solid var(--line); display: none;
-  grid-template-columns: repeat(5, 1fr); gap: 0;
+  grid-template-columns: repeat(6, 1fr); gap: 0;
   padding: 4px 6px 8px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.78rem;
 }
 .bottom a { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }

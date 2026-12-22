@@ -12,6 +12,7 @@ No sign-in is required. Progress is saved in this browser.
 - 40 grammar topics, two with each week
 - Each week is labelled with the level it teaches: A1, A1/A2, A2, A2/B1, or B1
 - Daily listening for each week
+- A quiz of shuffled vocabulary and sentence flashcards for A1, A2, or B1
 - Revision of earlier items
 
 Professional French is not a separate chapter. Later weeks include work, money, and workshop language inside the 20-week book.

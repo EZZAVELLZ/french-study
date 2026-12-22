@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/", label: "Contents" },
   { href: "/week/1", label: "Weeks" },
   { href: "/listen", label: "Listen" },
+  { href: "/quiz", label: "Quiz" },
   { href: "/revise", label: "Revise" },
   { href: "/progress", label: "Progress" },
 ];
