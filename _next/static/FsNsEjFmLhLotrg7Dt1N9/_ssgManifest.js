@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fgrammar\u002F[id]","\u002Flisten\u002F[id]","\u002Fnouns\u002F[topic]","\u002Fstudy\u002F[week]","\u002Fweek\u002F[week]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()
