@@ -8,12 +8,13 @@ No sign-in is required. Progress is saved in this browser.
 
 ## What is loaded
 
-- 400 real vocabulary items across weeks 1–4 (100 per week)
-- 18 grammar topics, A1–A2 first, then B1–B2
-- Daily listening for each loaded week
+- 2,000 vocabulary items across weeks 1–20 (100 per week)
+- 40 grammar topics, two with each week
+- Each week is labelled with the level it teaches: A1, A1/A2, A2, A2/B1, or B1
+- Daily listening for each week
 - Revision of earlier items
 
-The 2,000-item and 20-week targets are shown honestly. Weeks 5–20 and professional French are not loaded yet.
+Professional French is not a separate chapter. Later weeks include work, money, and workshop language inside the 20-week book.
 
 ## Run locally
 

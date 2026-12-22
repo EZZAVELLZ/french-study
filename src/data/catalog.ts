@@ -2,6 +2,22 @@ import { week1 } from "./week1";
 import { week2 } from "./week2";
 import { week3 } from "./week3";
 import { week4 } from "./week4";
+import { week5 } from "./week5";
+import { week6 } from "./week6";
+import { week7 } from "./week7";
+import { week8 } from "./week8";
+import { week9 } from "./week9";
+import { week10 } from "./week10";
+import { week11 } from "./week11";
+import { week12 } from "./week12";
+import { week13 } from "./week13";
+import { week14 } from "./week14";
+import { week15 } from "./week15";
+import { week16 } from "./week16";
+import { week17 } from "./week17";
+import { week18 } from "./week18";
+import { week19 } from "./week19";
+import { week20 } from "./week20";
 import { grammarTopics } from "./grammar";
 import {
   CATEGORIES,
@@ -15,8 +31,58 @@ import {
   type VocabItem,
 } from "./types";
 
-export const LOADED_WEEKS = 4;
-export const vocabulary: VocabItem[] = [...week1, ...week2, ...week3, ...week4];
+export const LOADED_WEEKS = 20;
+
+export const WEEK_LEVELS: Record<number, string> = {
+  1: "A1",
+  2: "A1/A2",
+  3: "A2",
+  4: "A2",
+  5: "A2",
+  6: "A2/B1",
+  7: "B1",
+  8: "B1",
+  9: "B1",
+  10: "B1",
+  11: "B1",
+  12: "B1",
+  13: "B1",
+  14: "B1",
+  15: "B1",
+  16: "B1",
+  17: "B1",
+  18: "B1",
+  19: "B1",
+  20: "B1",
+};
+
+export function weekTitle(week: number): string {
+  const level = WEEK_LEVELS[week];
+  return level ? `Week ${week} (${level})` : `Week ${week}`;
+}
+
+export const vocabulary: VocabItem[] = [
+  ...week1,
+  ...week2,
+  ...week3,
+  ...week4,
+  ...week5,
+  ...week6,
+  ...week7,
+  ...week8,
+  ...week9,
+  ...week10,
+  ...week11,
+  ...week12,
+  ...week13,
+  ...week14,
+  ...week15,
+  ...week16,
+  ...week17,
+  ...week18,
+  ...week19,
+  ...week20,
+];
 
 const PRIORITY: Category[] = ["verb", "adverb", "connector", "expression", "adjective", "noun"];
 

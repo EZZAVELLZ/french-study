@@ -14,7 +14,7 @@ export function VerbForms({ french, week }: { french: string; week: number }) {
         const forms = formsForTense(verb, tense);
         const spoken = forms.join(". ");
         return (
-          <details className="paradigm fold" key={tense} open>
+          <details className="paradigm fold" key={tense}>
             <summary>{tenseLabel(tense)}</summary>
             <div className="paradigm-head">
               <SpeakButton text={spoken} label="Hear the forms" />

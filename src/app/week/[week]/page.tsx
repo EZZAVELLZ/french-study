@@ -3,7 +3,7 @@ import { Fold } from "@/components/Fold";
 import { GrammarLesson } from "@/components/GrammarLesson";
 import { SentencePractice } from "@/components/SentencePractice";
 import { VocabTable } from "@/components/VocabTable";
-import { CATEGORY_LABELS, LOADED_WEEKS, TARGETS, weekPlan } from "@/data/catalog";
+import { CATEGORY_LABELS, LOADED_WEEKS, TARGETS, weekPlan, weekTitle } from "@/data/catalog";
 import { phrasesForWeek } from "@/data/phrases";
 import { CATEGORIES } from "@/data/types";
 
@@ -21,9 +21,9 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
       <p className="kicker">
         <Link href="/">Contents</Link>
         {" · "}
-        Week {week}
+        {weekTitle(week)}
       </p>
-      <h1>Week {week}</h1>
+      <h1>{weekTitle(week)}</h1>
       {!plan.loaded ? (
         <>
           <p className="lede">This week is part of the 20-week plan, but it is not written yet.</p>
@@ -77,14 +77,14 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
             {week < LOADED_WEEKS ? (
               <>
                 {" · "}
-                <Link href={`/week/${week + 1}`}>Week {week + 1}</Link>
+                <Link href={`/week/${week + 1}`}>{weekTitle(week + 1)}</Link>
               </>
             ) : null}
           </p>
         </>
       )}
       {week <= LOADED_WEEKS ? (
-        <p className="muted small">Weeks 1–{LOADED_WEEKS} are written. The full plan is 20 weeks.</p>
+        <p className="muted small">All {LOADED_WEEKS} weeks are written. Each week is labelled with the level it teaches.</p>
       ) : null}
     </main>
   );

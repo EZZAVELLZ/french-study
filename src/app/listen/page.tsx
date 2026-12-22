@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { listeningSessions, LOADED_WEEKS } from "@/data/catalog";
+import { listeningSessions, LOADED_WEEKS, weekTitle } from "@/data/catalog";
 
 export default function ListenPage() {
   const sessions = listeningSessions();
@@ -11,7 +11,7 @@ export default function ListenPage() {
       </p>
       {Array.from({ length: LOADED_WEEKS }, (_, i) => i + 1).map((week) => (
         <section className="card" key={week} style={{ marginBottom: 12 }}>
-          <h2>Week {week}</h2>
+          <h2>{weekTitle(week)}</h2>
           <div className="row">
             {sessions
               .filter((session) => session.week === week)

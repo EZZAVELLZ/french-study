@@ -1,10 +1,13 @@
 import type { GrammarTopic } from "./types";
+import { laterGrammarTopics } from "./grammar-later";
+import { laterGrammarTopicsB } from "./grammar-later-b";
+import { laterGrammarTopicsC } from "./grammar-later-c";
 
 export const grammarTopics: GrammarTopic[] = [
   {
     id: "gender-articles",
     order: 1,
-    level: "A1–A2",
+    level: "A1",
     title: "Gender and articles",
     week: 1,
     summary: "Every French noun is masculine or feminine. Learn the noun with le, la or l'.",
@@ -64,7 +67,7 @@ export const grammarTopics: GrammarTopic[] = [
   {
     id: "present-tense",
     order: 2,
-    level: "A1–A2",
+    level: "A1",
     title: "Present tense",
     week: 1,
     summary: "The present covers 'I go', 'I am going' and often near plans. Learn the endings with the verb.",
@@ -134,7 +137,7 @@ export const grammarTopics: GrammarTopic[] = [
   {
     id: "passe-compose",
     order: 3,
-    level: "A1–A2",
+    level: "A1/A2",
     title: "Passé composé",
     week: 2,
     summary: "The main spoken past tense: avoir or être plus a past participle.",
@@ -203,7 +206,7 @@ export const grammarTopics: GrammarTopic[] = [
   {
     id: "futur-proche",
     order: 4,
-    level: "A1–A2",
+    level: "A1/A2",
     title: "Futur proche",
     week: 2,
     summary: "Near future: aller in the present plus an infinitive.",
@@ -255,7 +258,7 @@ export const grammarTopics: GrammarTopic[] = [
   {
     id: "imparfait",
     order: 5,
-    level: "A1–A2",
+    level: "A2",
     title: "Imparfait",
     week: 3,
     summary: "The imparfait describes background, habits and ongoing states in the past.",
@@ -301,7 +304,7 @@ export const grammarTopics: GrammarTopic[] = [
   {
     id: "negation",
     order: 6,
-    level: "A1–A2",
+    level: "A2",
     title: "Negation",
     week: 3,
     summary: "Standard negation wraps the verb: ne … pas. Spoken French often drops ne.",
@@ -346,7 +349,7 @@ export const grammarTopics: GrammarTopic[] = [
   {
     id: "questions",
     order: 7,
-    level: "A1–A2",
+    level: "A2",
     title: "Question formation",
     week: 4,
     summary: "Three everyday ways to ask: intonation, est-ce que, and inversion.",
@@ -392,7 +395,7 @@ export const grammarTopics: GrammarTopic[] = [
   {
     id: "object-pronouns",
     order: 8,
-    level: "A1–A2",
+    level: "A2",
     title: "Object pronouns",
     week: 4,
     summary: "Direct objects: me, te, le, la, nous, vous, les. They usually sit before the verb.",
@@ -440,235 +443,666 @@ export const grammarTopics: GrammarTopic[] = [
     ],
   },
   {
-    id: "futur-simple",
-    order: 9,
-    level: "A1–A2",
-    title: "Futur simple",
-    week: 5,
-    summary: "The simple future: infinitive stem plus -ai, -as, -a, -ons, -ez, -ont. Many common verbs have irregular stems.",
-    sections: [
-      {
-        heading: "Regular pattern",
-        body: "parlerai, parleras, parlera, parlerons, parlerez, parleront.",
-        examples: [
-          { fr: "Je parlerai avec le client demain.", en: "I will speak with the client tomorrow." },
-        ],
-      },
-      {
-        heading: "Irregular stems",
-        body: "être → ser-, avoir → aur-, aller → ir-, faire → fer-, venir → viendr-.",
-        examples: [
-          { fr: "Je serai là à midi.", en: "I will be there at noon." },
-          { fr: "Nous irons en France.", en: "We will go to France." },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "Complete: Demain, je _____ à Paris.", options: ["serai", "suis", "étais"], answer: 0 },
-      { prompt: "The stem of aller in the futur simple is…", options: ["all-", "ir-", "va-"], answer: 1 },
-      { prompt: "Complete: Ils _____ le train.", options: ["prendront", "prennent", "ont pris"], answer: 0 },
-    ],
-  },
+  "id": "futur-simple",
+  "order": 9,
+  "level": "A2",
+  "title": "Futur simple",
+  "week": 5,
+  "summary": "The simple future is the infinitive, or an irregular stem, plus -ai, -as, -a, -ons, -ez, -ont.",
+  "sections": [
+    {
+      "heading": "Regular pattern",
+      "body": "For most verbs, keep the infinitive and add the endings. A final -e of an -re verb drops: prendre becomes prendr-.",
+      "examples": [
+        {
+          "fr": "Je parlerai avec le client demain.",
+          "en": "I will speak with the client tomorrow."
+        },
+        {
+          "fr": "Nous prendrons le train de midi.",
+          "en": "We will take the noon train."
+        }
+      ],
+      "forms": [
+        {
+          "form": "je parlerai",
+          "meaning": "I will speak",
+          "fr": "Je parlerai avec le client demain.",
+          "en": "I will speak with the client tomorrow."
+        },
+        {
+          "form": "tu parleras",
+          "meaning": "you will speak",
+          "fr": "Tu parleras plus lentement.",
+          "en": "You will speak more slowly."
+        },
+        {
+          "form": "il/elle/on parlera",
+          "meaning": "he, she, or one will speak",
+          "fr": "Elle parlera après la réunion.",
+          "en": "She will speak after the meeting."
+        },
+        {
+          "form": "nous parlerons",
+          "meaning": "we will speak",
+          "fr": "Nous parlerons du voyage.",
+          "en": "We will talk about the trip."
+        },
+        {
+          "form": "vous parlerez",
+          "meaning": "you will speak",
+          "fr": "Vous parlerez avec le médecin.",
+          "en": "You will speak with the doctor."
+        },
+        {
+          "form": "ils/elles parleront",
+          "meaning": "they will speak",
+          "fr": "Ils parleront demain matin.",
+          "en": "They will speak tomorrow morning."
+        }
+      ]
+    },
+    {
+      "heading": "Irregular stems",
+      "body": "Learn the stem, then add the same endings: ser-, aur-, ir-, fer-, viendr-, verr-.",
+      "examples": [
+        {
+          "fr": "Je serai là à midi.",
+          "en": "I will be there at noon."
+        },
+        {
+          "fr": "Nous irons en France.",
+          "en": "We will go to France."
+        },
+        {
+          "fr": "Elle reviendra demain.",
+          "en": "She will come back tomorrow."
+        }
+      ],
+      "forms": [
+        {
+          "form": "je serai",
+          "meaning": "I will be",
+          "fr": "Je serai là à midi.",
+          "en": "I will be there at noon."
+        },
+        {
+          "form": "j'aurai",
+          "meaning": "I will have",
+          "fr": "J'aurai le temps demain.",
+          "en": "I will have time tomorrow."
+        },
+        {
+          "form": "j'irai",
+          "meaning": "I will go",
+          "fr": "Demain, j'irai au travail.",
+          "en": "Tomorrow I will go to work."
+        },
+        {
+          "form": "je ferai",
+          "meaning": "I will do",
+          "fr": "Je ferai ce travail ce soir.",
+          "en": "I will do this work this evening."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Complete: Demain, je _____ à Paris.",
+      "options": [
+        "serai",
+        "suis",
+        "étais"
+      ],
+      "answer": 0
+    },
+    {
+      "prompt": "The stem of aller in the futur simple is…",
+      "options": [
+        "all-",
+        "ir-",
+        "va-"
+      ],
+      "answer": 1
+    },
+    {
+      "prompt": "Complete: Ils _____ le train.",
+      "options": [
+        "prendront",
+        "prennent",
+        "ont pris"
+      ],
+      "answer": 0
+    },
+    {
+      "prompt": "Complete: Nous _____ demain.",
+      "options": [
+        "reviendrons",
+        "revenons",
+        "sommes revenus"
+      ],
+      "answer": 0
+    }
+  ],
+  "partQuestions": [
+    {
+      "prompt": "In « Demain, j'irai au travail », which word is the conjugated verb?",
+      "options": [
+        "Demain",
+        "j'",
+        "irai"
+      ],
+      "answer": 2,
+      "explain": "The conjugated verb is the verb form that changes with the subject. Here it is the future form irai."
+    },
+    {
+      "prompt": "In « Demain, j'irai au travail », which word is the subject?",
+      "options": [
+        "Demain",
+        "j'",
+        "travail"
+      ],
+      "answer": 1,
+      "explain": "The subject is the person who does the action. J' is the short form of je."
+    },
+    {
+      "prompt": "In « Nous prendrons le train », which word is the object?",
+      "options": [
+        "Nous",
+        "prendrons",
+        "train"
+      ],
+      "answer": 2,
+      "explain": "The object is the thing that receives the action. Ask: what will we take?"
+    }
+  ]
+},
   {
-    id: "conditionnel",
-    order: 10,
-    level: "B1–B2",
-    title: "Conditionnel",
-    week: 6,
-    summary: "The conditional uses the future stem with imparfait endings. It softens requests and describes hypotheticals.",
-    sections: [
-      {
-        heading: "Polite requests",
-        body: "Je voudrais, j'aimerais, pourriez-vous.",
-        examples: [
-          { fr: "Je voudrais un café.", en: "I would like a coffee." },
-          { fr: "Pourriez-vous répéter ?", en: "Could you repeat that?" },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "How do you politely say 'I would like'?", options: ["Je veux", "Je voudrais", "Je vais"], answer: 1 },
-      { prompt: "The conditionnel uses which endings?", options: ["present endings", "imparfait endings", "futur endings"], answer: 1 },
-      { prompt: "Complete: Si j'avais le temps, je _____ plus.", options: ["voyagerais", "voyage", "voyagerai"], answer: 0 },
-    ],
-  },
+  "id": "comparatives",
+  "order": 10,
+  "level": "A2",
+  "title": "Comparatives and superlatives",
+  "week": 5,
+  "summary": "Compare with plus, moins, aussi, and meilleur. The superlative adds le, la, or les.",
+  "sections": [
+    {
+      "heading": "Comparing two things",
+      "body": "plus … que means more than, moins … que means less than, and aussi … que means as … as. Bon becomes meilleur.",
+      "examples": [
+        {
+          "fr": "Ce train est plus rapide que le bus.",
+          "en": "This train is faster than the bus."
+        },
+        {
+          "fr": "Ce sac est moins lourd que la valise.",
+          "en": "This bag is less heavy than the suitcase."
+        },
+        {
+          "fr": "Ce train est meilleur que le bus pour ce trajet.",
+          "en": "This train is better than the bus for this journey."
+        }
+      ],
+      "forms": [
+        {
+          "form": "plus … que",
+          "meaning": "more … than",
+          "fr": "Le train est plus rapide que le bus.",
+          "en": "The train is faster than the bus."
+        },
+        {
+          "form": "moins … que",
+          "meaning": "less … than",
+          "fr": "Le bus est moins rapide que le train.",
+          "en": "The bus is less fast than the train."
+        },
+        {
+          "form": "aussi … que",
+          "meaning": "as … as",
+          "fr": "Ce siège est aussi confortable que l'autre.",
+          "en": "This seat is as comfortable as the other one."
+        },
+        {
+          "form": "meilleur",
+          "meaning": "better",
+          "fr": "Ce trajet est meilleur le matin.",
+          "en": "This journey is better in the morning."
+        }
+      ]
+    },
+    {
+      "heading": "The most and the least",
+      "body": "le plus, la plus, and les plus mean the most. Bon becomes le meilleur.",
+      "examples": [
+        {
+          "fr": "C'est le train le plus rapide.",
+          "en": "It is the fastest train."
+        },
+        {
+          "fr": "C'est la solution la plus simple.",
+          "en": "It is the simplest solution."
+        }
+      ],
+      "forms": [
+        {
+          "form": "le plus",
+          "meaning": "the most, with a masculine noun",
+          "fr": "C'est le train le plus rapide.",
+          "en": "It is the fastest train."
+        },
+        {
+          "form": "la plus",
+          "meaning": "the most, with a feminine noun",
+          "fr": "C'est la rue la plus calme.",
+          "en": "It is the quietest street."
+        },
+        {
+          "form": "le meilleur",
+          "meaning": "the best",
+          "fr": "C'est le meilleur trajet.",
+          "en": "It is the best journey."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Complete: Le train est _____ rapide que le bus.",
+      "options": [
+        "plus",
+        "très",
+        "aussi de"
+      ],
+      "answer": 0
+    },
+    {
+      "prompt": "How do you say 'better'?",
+      "options": [
+        "plus bon",
+        "meilleur",
+        "plus meilleur"
+      ],
+      "answer": 1
+    },
+    {
+      "prompt": "Complete: C'est le train _____ rapide.",
+      "options": [
+        "le plus",
+        "plus que",
+        "aussi"
+      ],
+      "answer": 0
+    },
+    {
+      "prompt": "Moins … que means…",
+      "options": [
+        "more than",
+        "less than",
+        "as … as"
+      ],
+      "answer": 1
+    }
+  ],
+  "partQuestions": [
+    {
+      "prompt": "In « Le train est plus rapide que le bus », which word introduces the comparison?",
+      "options": [
+        "train",
+        "plus",
+        "bus"
+      ],
+      "answer": 1,
+      "explain": "Plus is the word that means more. It comes before the adjective."
+    },
+    {
+      "prompt": "In « Le train est plus rapide que le bus », which word is the adjective?",
+      "options": [
+        "train",
+        "rapide",
+        "bus"
+      ],
+      "answer": 1,
+      "explain": "The adjective describes the noun. Here rapide describes the train."
+    },
+    {
+      "prompt": "In « Ce train est meilleur », which word is the comparative adjective?",
+      "options": [
+        "Ce",
+        "train",
+        "meilleur"
+      ],
+      "answer": 2,
+      "explain": "Meilleur is the comparative form of bon. It means better."
+    }
+  ]
+},
   {
-    id: "plus-que-parfait",
-    order: 11,
-    level: "B1–B2",
-    title: "Plus-que-parfait",
-    week: 6,
-    summary: "The past perfect: imparfait of avoir or être plus a past participle. It marks an action earlier than another past action.",
-    sections: [
-      {
-        heading: "Form and use",
-        body: "j'avais déjà mangé, elle était déjà partie.",
-        examples: [
-          { fr: "Quand je suis arrivé, le train était déjà parti.", en: "When I arrived, the train had already left." },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "Complete: J'_____ déjà mangé.", options: ["avais", "ai", "aurai"], answer: 0 },
-      { prompt: "The plus-que-parfait describes…", options: ["a future plan", "an action before another past action", "a habit only"], answer: 1 },
-    ],
-  },
+  "id": "conditionnel",
+  "order": 11,
+  "level": "A2/B1",
+  "title": "Conditionnel",
+  "week": 6,
+  "summary": "The conditional uses the future stem with imparfait endings. It softens a request and describes what would happen.",
+  "sections": [
+    {
+      "heading": "Polite requests",
+      "body": "Je voudrais, j'aimerais, and pourriez-vous are the ordinary polite forms.",
+      "examples": [
+        {
+          "fr": "Je voudrais un café.",
+          "en": "I would like a coffee."
+        },
+        {
+          "fr": "Pourriez-vous répéter ?",
+          "en": "Could you repeat that?"
+        }
+      ],
+      "forms": [
+        {
+          "form": "je voudrais",
+          "meaning": "I would like",
+          "fr": "Je voudrais un café.",
+          "en": "I would like a coffee."
+        },
+        {
+          "form": "tu voudrais",
+          "meaning": "you would like",
+          "fr": "Tu voudrais venir ?",
+          "en": "Would you like to come?"
+        },
+        {
+          "form": "il/elle/on voudrait",
+          "meaning": "he, she, or one would like",
+          "fr": "Elle voudrait une place côté fenêtre.",
+          "en": "She would like a window seat."
+        },
+        {
+          "form": "nous voudrions",
+          "meaning": "we would like",
+          "fr": "Nous voudrions une table pour deux.",
+          "en": "We would like a table for two."
+        },
+        {
+          "form": "vous voudriez",
+          "meaning": "you would like",
+          "fr": "Vous voudriez un thé ?",
+          "en": "Would you like a tea?"
+        },
+        {
+          "form": "ils/elles voudraient",
+          "meaning": "they would like",
+          "fr": "Ils voudraient partir plus tôt.",
+          "en": "They would like to leave earlier."
+        }
+      ]
+    },
+    {
+      "heading": "What would happen",
+      "body": "The conditional also says what someone would do. The endings are -ais, -ais, -ait, -ions, -iez, -aient.",
+      "examples": [
+        {
+          "fr": "À votre place, je prendrais le train de midi.",
+          "en": "If I were you, I would take the noon train."
+        },
+        {
+          "fr": "Si j'avais le temps, je voyagerais plus.",
+          "en": "If I had the time, I would travel more."
+        }
+      ],
+      "forms": [
+        {
+          "form": "je parlerais",
+          "meaning": "I would speak",
+          "fr": "Je parlerais plus lentement.",
+          "en": "I would speak more slowly."
+        },
+        {
+          "form": "nous parlerions",
+          "meaning": "we would speak",
+          "fr": "Nous parlerions avec le client.",
+          "en": "We would speak with the client."
+        },
+        {
+          "form": "j'irais",
+          "meaning": "I would go",
+          "fr": "J'irais au travail à pied.",
+          "en": "I would go to work on foot."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "How do you politely say 'I would like'?",
+      "options": [
+        "Je veux",
+        "Je voudrais",
+        "Je vais"
+      ],
+      "answer": 1
+    },
+    {
+      "prompt": "The conditionnel uses which endings?",
+      "options": [
+        "present endings",
+        "imparfait endings",
+        "futur endings"
+      ],
+      "answer": 1
+    },
+    {
+      "prompt": "Complete: Si j'avais le temps, je _____.",
+      "options": [
+        "voyagerais",
+        "voyage",
+        "voyagerai"
+      ],
+      "answer": 0
+    },
+    {
+      "prompt": "Complete: Pourriez-vous _____ ?",
+      "options": [
+        "répéter",
+        "répétez",
+        "répété"
+      ],
+      "answer": 0
+    }
+  ],
+  "partQuestions": [
+    {
+      "prompt": "In « Je voudrais un café », which word is the conjugated verb?",
+      "options": [
+        "Je",
+        "voudrais",
+        "café"
+      ],
+      "answer": 1,
+      "explain": "The conjugated verb is the form that changes with the subject. Voudrais is the conditional of vouloir."
+    },
+    {
+      "prompt": "In « Je voudrais un café », which word is the object?",
+      "options": [
+        "Je",
+        "voudrais",
+        "café"
+      ],
+      "answer": 2,
+      "explain": "The object is the thing wanted. Ask: what would I like?"
+    },
+    {
+      "prompt": "In « Je voudrais un café », which word is the subject?",
+      "options": [
+        "Je",
+        "voudrais",
+        "un"
+      ],
+      "answer": 0,
+      "explain": "The subject is the person who would like something."
+    }
+  ]
+},
   {
-    id: "subjonctif",
-    order: 12,
-    level: "B1–B2",
-    title: "Subjonctif",
-    week: 7,
-    summary: "The subjunctive appears after expressions of necessity, doubt, emotion and purpose.",
-    sections: [
-      {
-        heading: "When to use it",
-        body: "Il faut que, je veux que, bien que, pour que. Regular form: que je parle, que nous parlions.",
-        examples: [
-          { fr: "Il faut que je parte.", en: "I have to leave." },
-          { fr: "Je veux que tu viennes.", en: "I want you to come." },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "Complete: Il faut que je _____.", options: ["pars", "parte", "partir"], answer: 1 },
-      { prompt: "Which trigger often takes the subjunctive?", options: ["Il faut que", "Je pense que (affirmative)", "Hier"], answer: 0 },
-    ],
+  "id": "plus-que-parfait",
+  "order": 12,
+  "level": "A2/B1",
+  "title": "Plus-que-parfait",
+  "week": 6,
+  "summary": "The plus-que-parfait is the imparfait of avoir or être plus a past participle. It marks an action earlier than another past action.",
+  "sections": [
+    {
+      "heading": "Form",
+      "body": "Use avais, avait, avions with a participle, or étais, était with a verb of movement. The participle agrees after être.",
+      "examples": [
+        {
+          "fr": "J'avais déjà mangé.",
+          "en": "I had already eaten."
+        },
+        {
+          "fr": "Elle était déjà partie.",
+          "en": "She had already left."
+        }
+      ],
+      "forms": [
+        {
+          "form": "j'avais parlé",
+          "meaning": "I had spoken",
+          "fr": "J'avais déjà parlé avec elle.",
+          "en": "I had already spoken with her."
+        },
+        {
+          "form": "tu avais parlé",
+          "meaning": "you had spoken",
+          "fr": "Tu avais déjà parlé de ce voyage.",
+          "en": "You had already spoken about this trip."
+        },
+        {
+          "form": "il/elle/on avait parlé",
+          "meaning": "he, she, or one had spoken",
+          "fr": "Elle avait déjà parlé au médecin.",
+          "en": "She had already spoken to the doctor."
+        },
+        {
+          "form": "nous avions parlé",
+          "meaning": "we had spoken",
+          "fr": "Nous avions déjà parlé du prix.",
+          "en": "We had already spoken about the price."
+        },
+        {
+          "form": "vous aviez parlé",
+          "meaning": "you had spoken",
+          "fr": "Vous aviez déjà parlé de ce problème.",
+          "en": "You had already spoken about this problem."
+        },
+        {
+          "form": "ils/elles avaient parlé",
+          "meaning": "they had spoken",
+          "fr": "Ils avaient déjà parlé avec le client.",
+          "en": "They had already spoken with the client."
+        }
+      ]
+    },
+    {
+      "heading": "An earlier past",
+      "body": "Use it when one past action was already finished before another past action.",
+      "examples": [
+        {
+          "fr": "Quand je suis arrivé, le train était déjà parti.",
+          "en": "When I arrived, the train had already left."
+        },
+        {
+          "fr": "J'avais déjà réservé une chambre.",
+          "en": "I had already booked a room."
+        }
+      ],
+      "forms": [
+        {
+          "form": "j'étais parti",
+          "meaning": "I had left",
+          "fr": "J'étais déjà parti quand tu as appelé.",
+          "en": "I had already left when you called."
+        },
+        {
+          "form": "elle était partie",
+          "meaning": "she had left",
+          "fr": "Elle était déjà partie.",
+          "en": "She had already left."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Complete: J'_____ déjà mangé.",
+      "options": [
+        "avais",
+        "ai",
+        "aurai"
+      ],
+      "answer": 0
+    },
+    {
+      "prompt": "The plus-que-parfait describes…",
+      "options": [
+        "a future plan",
+        "an action before another past action",
+        "a habit only"
+      ],
+      "answer": 1
+    },
+    {
+      "prompt": "Complete: Elle _____ déjà partie.",
+      "options": [
+        "était",
+        "est",
+        "sera"
+      ],
+      "answer": 0
+    },
+    {
+      "prompt": "Complete: Nous _____ déjà réservé.",
+      "options": [
+        "avions",
+        "avons",
+        "aurons"
+      ],
+      "answer": 0
+    }
+  ],
+  "partQuestions": [
+    {
+      "prompt": "In « J'avais déjà mangé », which word is the past participle?",
+      "options": [
+        "J'",
+        "avais",
+        "mangé"
+      ],
+      "answer": 2,
+      "explain": "The past participle is the second verb form, here mangé."
+    },
+    {
+      "prompt": "In « J'avais déjà mangé », which word is the conjugated verb?",
+      "options": [
+        "J'",
+        "avais",
+        "mangé"
+      ],
+      "answer": 1,
+      "explain": "The conjugated verb is the helping verb that changes with the subject. Here it is avais."
+    },
+    {
+      "prompt": "In « Le train était déjà parti », which word is the past participle?",
+      "options": [
+        "train",
+        "était",
+        "parti"
+      ],
+      "answer": 2,
+      "explain": "Parti is the past participle of partir."
+    }
+  ]
   },
-  {
-    id: "passive",
-    order: 13,
-    level: "B1–B2",
-    title: "Passive voice",
-    week: 7,
-    summary: "être plus a past participle. The agent, if named, is introduced by par.",
-    sections: [
-      {
-        heading: "Form",
-        body: "Le rapport est écrit par Marie. Agreement follows the subject.",
-        examples: [
-          { fr: "La porte est fermée.", en: "The door is closed." },
-          { fr: "Le projet a été fini hier.", en: "The project was finished yesterday." },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "Make passive: Marie écrit le rapport.", options: ["Le rapport est écrit par Marie.", "Le rapport écrit Marie.", "Marie est écrite."], answer: 0 },
-      { prompt: "The agent of a passive verb is often introduced by…", options: ["de", "par", "pour"], answer: 1 },
-    ],
-  },
-  {
-    id: "si-clauses",
-    order: 14,
-    level: "B1–B2",
-    title: "Si clauses",
-    week: 8,
-    summary: "Three common patterns: si + present / future; si + imparfait / conditionnel; si + plus-que-parfait / past conditional.",
-    sections: [
-      {
-        heading: "The three patterns",
-        body: "Si tu viens, je serai content. Si j'avais le temps, je voyagerais. Si j'avais su, je serais venu.",
-        examples: [
-          { fr: "Si tu es libre, on peut dîner.", en: "If you are free, we can have dinner." },
-          { fr: "Si j'avais le temps, je lirais plus.", en: "If I had time, I would read more." },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "Complete: Si tu _____, appelle-moi.", options: ["viens", "viendrais", "venais"], answer: 0 },
-      { prompt: "Complete: Si j'avais le temps, je _____.", options: ["voyage", "voyagerais", "voyagerai"], answer: 1 },
-    ],
-  },
-  {
-    id: "complex-sentences",
-    order: 15,
-    level: "B1–B2",
-    title: "Complex sentence structures",
-    week: 8,
-    summary: "Join ideas with que, parce que, puisque, bien que, afin que, and relative clauses.",
-    sections: [
-      {
-        heading: "Linking clauses",
-        body: "Use a connector, then a full clause. Bien que takes the subjunctive.",
-        examples: [
-          { fr: "Je reste parce que je suis fatigué.", en: "I am staying because I am tired." },
-          { fr: "Bien qu'il pleuve, nous sortons.", en: "Although it is raining, we are going out." },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "Which connector means 'because'?", options: ["parce que", "pourtant", "donc"], answer: 0 },
-      { prompt: "Bien que is usually followed by…", options: ["the infinitive only", "the subjunctive", "the imperative"], answer: 1 },
-    ],
-  },
-  {
-    id: "reported-speech",
-    order: 16,
-    level: "B1–B2",
-    title: "Reported speech",
-    week: 9,
-    summary: "Report what someone said with dire que, demander si, and a shift of tense when the reporting verb is past.",
-    sections: [
-      {
-        heading: "Statements and questions",
-        body: "Il dit qu'il arrive. Il a dit qu'il arriverait. Elle demande si tu viens.",
-        examples: [
-          { fr: "Il dit qu'il arrive bientôt.", en: "He says that he will arrive soon." },
-          { fr: "Elle a demandé si j'étais libre.", en: "She asked if I was free." },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "Report: Il dit : « J'arrive. »", options: ["Il dit qu'il arrive.", "Il dit il arrive.", "Il dit arriver."], answer: 0 },
-      { prompt: "A yes/no question is reported with…", options: ["que", "si", "où"], answer: 1 },
-    ],
-  },
-  {
-    id: "relative-pronouns",
-    order: 17,
-    level: "B1–B2",
-    title: "Relative pronouns",
-    week: 9,
-    summary: "qui is the subject, que is the object, où marks place or time, dont replaces de.",
-    sections: [
-      {
-        heading: "qui, que, où, dont",
-        body: "l'homme qui parle, le livre que je lis, la ville où j'habite, le film dont je parle.",
-        examples: [
-          { fr: "C'est le train qui part à midi.", en: "It is the train that leaves at noon." },
-          { fr: "Voici le livre que je lis.", en: "Here is the book that I am reading." },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "Complete: le train _____ part à midi", options: ["qui", "que", "dont"], answer: 0 },
-      { prompt: "Complete: le livre _____ je lis", options: ["qui", "que", "où"], answer: 1 },
-      { prompt: "Complete: la ville _____ j'habite", options: ["que", "dont", "où"], answer: 2 },
-    ],
-  },
-  {
-    id: "idiomatic",
-    order: 18,
-    level: "B1–B2",
-    title: "Idiomatic constructions",
-    week: 10,
-    summary: "Fixed patterns that do not translate word for word: avoir besoin de, venir de, être en train de, il y a, ça fait.",
-    sections: [
-      {
-        heading: "Everyday frames",
-        body: "Learn these as complete constructions, with the preposition.",
-        examples: [
-          { fr: "J'ai besoin de travailler.", en: "I need to work." },
-          { fr: "Je viens d'arriver.", en: "I have just arrived." },
-          { fr: "Je suis en train de lire.", en: "I am in the middle of reading." },
-          { fr: "Ça fait deux ans que j'habite ici.", en: "I have been living here for two years." },
-        ],
-      },
-    ],
-    questions: [
-      { prompt: "How do you say 'I need to work'?", options: ["J'ai besoin travailler.", "J'ai besoin de travailler.", "Je besoin de travailler."], answer: 1 },
-      { prompt: "Je viens d'arriver means…", options: ["I am coming to arrive.", "I have just arrived.", "I will arrive."], answer: 1 },
-      { prompt: "Être en train de means…", options: ["to be on a train", "to be in the middle of doing something", "to be late"], answer: 1 },
-    ],
-  },
+  ...laterGrammarTopics,
+  ...laterGrammarTopicsB,
+  ...laterGrammarTopicsC,
 ];

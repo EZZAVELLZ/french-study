@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { catalogSummary, grammarForWeek, itemsForWeek, LOADED_WEEKS, TARGETS } from "@/data/catalog";
+import { catalogSummary, grammarForWeek, itemsForWeek, LOADED_WEEKS, TARGETS, weekTitle } from "@/data/catalog";
 
 export default function HomePage() {
   return (
@@ -28,7 +28,7 @@ export default function HomePage() {
                   <Link href={`/week/${week}`} className="contents-row">
                     <span className="contents-num">{week}</span>
                     <span>
-                      <strong>Week {week}</strong>
+                      <strong>{weekTitle(week)}</strong>
                       <span className="muted">
                         {count} words
                         {grammar.length ? ` · ${grammar.map((topic) => topic.title).join(" · ")}` : ""}
@@ -39,7 +39,7 @@ export default function HomePage() {
                   <div className="contents-row muted">
                     <span className="contents-num">{week}</span>
                     <span>
-                      <strong>Week {week}</strong>
+                      <strong>{weekTitle(week)}</strong>
                       <span>Not written yet</span>
                     </span>
                   </div>
@@ -85,7 +85,7 @@ export default function HomePage() {
               <span className="contents-num">G</span>
               <span>
                 <strong>Grammar index</strong>
-                <span className="muted">All 18 topics, A1–A2 first</span>
+                <span className="muted">Two topics with each week, labelled by level</span>
               </span>
             </Link>
           </li>

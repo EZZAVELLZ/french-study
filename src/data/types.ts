@@ -86,7 +86,7 @@ export type GrammarForm = {
 export type GrammarTopic = {
   id: string;
   order: number;
-  level: "A1–A2" | "B1–B2";
+  level: "A1" | "A1/A2" | "A2" | "A2/B1" | "B1";
   title: string;
   week: number;
   summary: string;
