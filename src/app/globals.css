@@ -100,8 +100,27 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 .feedback.bad { color: var(--burgundy); }
 .verb-pick {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
-  gap: 8px; margin-top: 18px;
+  gap: 8px; margin-top: 10px;
 }
+.verb-group-nav, .study-jump, .back-row {
+  display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 16px;
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.92rem;
+}
+.verb-group-nav {
+  position: sticky; top: 0; background: var(--paper); padding: 8px 0; z-index: 2;
+}
+.verb-group-nav a, .study-jump a { color: var(--navy); text-decoration: underline; }
+.verb-group { margin: 0 0 22px; scroll-margin-top: 12px; }
+.verb-group h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.study-section { scroll-margin-top: 12px; }
+.question-steps {
+  display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 14px;
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem;
+}
+.question-steps li {
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--muted);
+}
+.question-steps li.on { border-color: var(--burgundy); color: var(--burgundy); }
 .study-forms { display: grid; gap: 6px; margin-top: 8px; }
 .study-form-row {
   display: grid; grid-template-columns: 7.5rem 1fr; gap: 10px;

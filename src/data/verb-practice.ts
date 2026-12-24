@@ -655,6 +655,50 @@ function makeParticipleCard(verb: VerbConjugation, style: QuestionStyle): VerbCa
 
 const STYLES: QuestionStyle[] = ["type", "ending", "choice"];
 
+export function verbsInGroup(group: "Regular -er" | "Regular -ir" | "Regular -re" | "Irregular"): string[] {
+  if (group === "Irregular") {
+    return PRACTICE_VERBS.filter((verb) => {
+      const label = verbGroup(verb);
+      return label === "Irregular" || label === "Irregular family";
+    });
+  }
+  return PRACTICE_VERBS.filter((verb) => verbGroup(verb) === group);
+}
+
+function regularItem(infinitive: string, question: TestQuestion, style: QuestionStyle, serial: number): VerbCard {
+  const verb = verbOrThrow(infinitive);
+  if (question === "participle") return makeParticipleCard(verb, style);
+  if (question === "passe-compose") {
+    const subject = PASSE_SUBJECTS[serial % PASSE_SUBJECTS.length];
+    return makePasseCard(verb, subject, style, serial);
+  }
+  const subject = SIX_SUBJECTS[serial % SIX_SUBJECTS.length];
+  return makeSimpleCard(verb, question, question, subject, style, serial);
+}
+
+export function regularStructureDeck(): VerbCard[] {
+  const families = [
+    ["parler", ...verbsInGroup("Regular -er").filter((verb) => verb !== "parler")],
+    ["finir", ...verbsInGroup("Regular -ir").filter((verb) => verb !== "finir")],
+    ["vendre", ...verbsInGroup("Regular -re").filter((verb) => verb !== "vendre")],
+  ];
+  const patterns: TestQuestion[] = ["present", "participle", "passe-compose", "future", "imparfait"];
+  const cards: VerbCard[] = [];
+  let serial = 0;
+  const rounds = Math.max(...families.map((family) => family.length));
+  for (let round = 0; round < rounds; round += 1) {
+    for (const family of families) {
+      const infinitive = family[round];
+      if (!infinitive) continue;
+      const question = patterns[serial % patterns.length];
+      const style = STYLES[serial % STYLES.length];
+      cards.push(regularItem(infinitive, question, style, serial));
+      serial += 1;
+    }
+  }
+  return cards;
+}
+
 export function testItemsForVerb(infinitive: string, question: TestQuestion): VerbCard[] {
   const verb = verbOrThrow(infinitive);
   if (question === "participle") {

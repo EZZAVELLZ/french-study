@@ -14,6 +14,7 @@ No sign-in is required. Progress is saved in this browser.
 - Daily listening for each week
 - A quiz of shuffled vocabulary and sentence flashcards for A1, A2, or B1
 - Verb cards with a study section and a test of present, past participle, passé composé, and future
+- A regular-structure section for -er, -ir, and -re patterns
 - Revision of earlier items
 
 Professional French is not a separate chapter. Later weeks include work, money, and workshop language inside the 20-week book.
