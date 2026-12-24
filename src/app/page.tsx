@@ -67,7 +67,7 @@ export default function HomePage() {
               <span className="contents-num">V</span>
               <span>
                 <strong>Verbs</strong>
-                <span className="muted">Study a verb, test its forms, or practise regular -er, -ir, and -re patterns</span>
+                <span className="muted">Study a verb, including futur proche and futur simple, or practise regular patterns</span>
               </span>
             </Link>
           </li>

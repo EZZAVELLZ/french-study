@@ -26,7 +26,7 @@ const AVOIR_PRESENT: PersonForms = ["ai", "as", "a", "avons", "avez", "ont"];
 const ETRE_PRESENT: PersonForms = ["suis", "es", "est", "sommes", "êtes", "sont"];
 const AVOIR_IMPERFECT: PersonForms = ["avais", "avais", "avait", "avions", "aviez", "avaient"];
 const ETRE_IMPERFECT: PersonForms = ["étais", "étais", "était", "étions", "étiez", "étaient"];
-const ALLER_PRESENT: PersonForms = ["vais", "vas", "va", "allons", "allez", "vont"];
+export const ALLER_PRESENT: PersonForms = ["vais", "vas", "va", "allons", "allez", "vont"];
 
 export const VERB_CONJUGATIONS: Record<string, VerbConjugation> = {
   aller: {

@@ -13,7 +13,7 @@ No sign-in is required. Progress is saved in this browser.
 - Each week is labelled with the level it teaches: A1, A1/A2, A2, A2/B1, or B1
 - Daily listening for each week
 - A quiz of shuffled vocabulary and sentence flashcards for A1, A2, or B1
-- Verb cards with a study section and a test of present, past participle, passé composé, and future
+- Verb cards with a study section and a test of present, past participle, passé composé, futur proche, and futur simple
 - A regular-structure section for -er, -ir, and -re patterns
 - Revision of earlier items
 

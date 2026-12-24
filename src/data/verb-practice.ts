@@ -1,16 +1,22 @@
 import { vocabulary } from "./catalog";
-import { conjugationFor, withSubject, type VerbConjugation } from "./conjugations";
+import { ALLER_PRESENT, conjugationFor, withSubject, type VerbConjugation } from "./conjugations";
 
 export const PRACTICE_TENSES = [
   { id: "present", label: "Present" },
   { id: "passe-compose", label: "Passé composé" },
   { id: "imparfait", label: "Imparfait" },
-  { id: "future", label: "Future" },
+  { id: "future", label: "Futur simple" },
+  { id: "futur-proche", label: "Futur proche" },
 ] as const;
 
 export type PracticeTense = (typeof PRACTICE_TENSES)[number]["id"];
 export type QuestionStyle = "type" | "ending" | "choice";
-export type TestQuestion = "present" | "participle" | "passe-compose" | "future" | "imparfait";
+export type TestQuestion = "present" | "participle" | "passe-compose" | "future" | "futur-proche" | "imparfait";
+
+export const FUTUR_SIMPLE_NOTE =
+  "Futur simple: I will. For example, je parlerai means I will speak.";
+export const FUTUR_PROCHE_NOTE =
+  "Futur proche: I am going to. For example, je vais parler means I am going to speak.";
 
 const IRREGULAR_VERBS = [
   "être",
@@ -131,6 +137,7 @@ export type StudySheet = {
   present: StudyRow[];
   imparfait: StudyRow[];
   future: StudyRow[];
+  futurProche: StudyRow[];
   participle: string;
   participleEnglish: string;
   agreement?: string;
@@ -362,6 +369,7 @@ export function englishSentence(infinitive: string, tense: PracticeTense | "part
     if (tense === "present") return bePresent(subject);
     if (tense === "imparfait") return bePast(subject);
     if (tense === "future") return `${who.pronoun} will be`;
+    if (tense === "futur-proche") return `${goingTo(subject)} be`;
     return `${who.pronoun} ${who.pronoun === "I" || who.third ? "was" : "were"}`;
   }
   const { head, rest } = splitEnglish(englishBase(infinitive));
@@ -375,6 +383,11 @@ export function englishSentence(infinitive: string, tense: PracticeTense | "part
     if (infinitive === "pouvoir") return `${who.pronoun} will be able to`;
     if (infinitive === "devoir") return `${who.pronoun} will have to`;
     return `${who.pronoun} will ${withRest(head, rest)}`;
+  }
+  if (tense === "futur-proche") {
+    if (infinitive === "pouvoir") return `${goingTo(subject)} be able to`;
+    if (infinitive === "devoir") return `${goingTo(subject)} have to`;
+    return `${goingTo(subject)} ${withRest(head, rest)}`;
   }
   if (tense === "imparfait") {
     if (infinitive === "pouvoir") return `${who.pronoun} could`;
@@ -416,10 +429,22 @@ function simpleAccepted(subject: string, form: string): string[] {
   return [phrase(subject, form)];
 }
 
+function goingTo(subject: string): string {
+  if (subject === "je") return "I am going to";
+  if (subject === "tu" || subject === "vous") return "you are going to";
+  if (subject === "il") return "he is going to";
+  if (subject === "elle") return "she is going to";
+  if (subject === "on") return "one is going to";
+  if (subject === "il/elle/on") return "he, she, or one is going to";
+  if (subject === "nous") return "we are going to";
+  return "they are going to";
+}
+
 function simpleForm(verb: VerbConjugation, tense: PracticeTense, index: number): string {
   if (tense === "present") return verb.present[index];
   if (tense === "imparfait") return verb.imperfect[index];
   if (tense === "future") return verb.future![index];
+  if (tense === "futur-proche") return `${ALLER_PRESENT[index]} ${verb.infinitive}`;
   throw new Error("simpleForm is not used for passé composé");
 }
 
@@ -431,8 +456,13 @@ function splitEnding(form: string, tense: PracticeTense, index: number): { stem:
   }
   if (tense === "future") {
     const ending = FUTURE_ENDINGS[index];
-    if (!form.endsWith(ending)) throw new Error(`Future ending mismatch: ${form}`);
+    if (!form.endsWith(ending)) throw new Error(`Futur simple ending mismatch: ${form}`);
     return { stem: form.slice(0, -ending.length), ending };
+  }
+  if (tense === "futur-proche") {
+    const ending = ALLER_PRESENT[index];
+    if (!form.startsWith(`${ending} `)) throw new Error(`Futur proche form mismatch: ${form}`);
+    return { stem: form.slice(ending.length + 1), ending };
   }
   const special: Record<string, { stem: string; ending: string }> = {
     ai: { stem: "", ending: "ai" },
@@ -536,14 +566,24 @@ function makeSimpleCard(
     card.stem = split.stem;
     card.ending = split.ending;
     card.endingOptions = endingDistractors(split.ending, endingPool);
-    const lead = subject.label === "je" && split.stem === "" ? "j'" : `${subject.label} ${split.stem}`;
-    card.prompt = `${lead}___`;
+    if (tense === "futur-proche") {
+      card.prompt = `${subject.label} ___ ${verb.infinitive}`;
+    } else {
+      const lead = subject.label === "je" && split.stem === "" ? "j'" : `${subject.label} ${split.stem}`;
+      card.prompt = `${lead}___`;
+    }
   }
   if (style === "choice") {
-    card.choices = choiceDistractors(
-      accepted[0],
-      fullPool.filter((item) => !accepted.includes(item)),
-    );
+    const otherFuture =
+      tense === "future" || tense === "futur-proche"
+        ? SIX_SUBJECTS.flatMap((item) =>
+            simpleAccepted(item.label, simpleForm(verb, tense === "future" ? "futur-proche" : "future", item.index)),
+          )
+        : [];
+    card.choices = choiceDistractors(accepted[0], [
+      ...otherFuture,
+      ...fullPool.filter((item) => !accepted.includes(item)),
+    ]);
   }
   return card;
 }
@@ -682,7 +722,7 @@ export function regularStructureDeck(): VerbCard[] {
     ["finir", ...verbsInGroup("Regular -ir").filter((verb) => verb !== "finir")],
     ["vendre", ...verbsInGroup("Regular -re").filter((verb) => verb !== "vendre")],
   ];
-  const patterns: TestQuestion[] = ["present", "participle", "passe-compose", "future", "imparfait"];
+  const patterns: TestQuestion[] = ["present", "participle", "passe-compose", "futur-proche", "future", "imparfait"];
   const cards: VerbCard[] = [];
   let serial = 0;
   const rounds = Math.max(...families.map((family) => family.length));
@@ -750,6 +790,7 @@ export function studySheet(infinitive: string): StudySheet {
     present: simpleRows(verb, "present"),
     imparfait: simpleRows(verb, "imparfait"),
     future: simpleRows(verb, "future"),
+    futurProche: simpleRows(verb, "futur-proche"),
     participle: verb.participle,
     participleEnglish: englishParticiple(verb.infinitive),
     agreement:

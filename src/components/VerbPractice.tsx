@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 import {
   checkTypedAnswer,
   isRegularVerb,
   PRACTICE_VERBS,
   randomPracticeVerb,
   regularStructureDeck,
+  FUTUR_PROCHE_NOTE,
+  FUTUR_SIMPLE_NOTE,
   studySheet,
   testItemsForVerb,
   verbGroup,
@@ -17,11 +19,12 @@ import {
   type VerbCard,
 } from "@/data/verb-practice";
 
-const FOUR_QUESTIONS: { id: TestQuestion; label: string }[] = [
+const TEST_QUESTIONS: { id: TestQuestion; label: string }[] = [
   { id: "present", label: "Present" },
   { id: "participle", label: "Past participle" },
   { id: "passe-compose", label: "Passé composé" },
-  { id: "future", label: "Future" },
+  { id: "futur-proche", label: "Futur proche" },
+  { id: "future", label: "Futur simple" },
 ];
 
 const VERB_GROUPS = [
@@ -35,7 +38,8 @@ const STUDY_JUMPS = [
   { id: "present", label: "Present" },
   { id: "past-participle", label: "Past participle" },
   { id: "passe-compose", label: "Passé composé" },
-  { id: "future", label: "Future" },
+  { id: "futur-proche", label: "Futur proche" },
+  { id: "futur-simple", label: "Futur simple" },
   { id: "imparfait", label: "Imparfait" },
 ] as const;
 
@@ -47,7 +51,68 @@ function styleLabel(card: VerbCard): string {
 
 function questionLabel(question: TestQuestion): string {
   if (question === "imparfait") return "Imparfait";
-  return FOUR_QUESTIONS.find((item) => item.id === question)?.label ?? question;
+  return TEST_QUESTIONS.find((item) => item.id === question)?.label ?? question;
+}
+
+function futureNote(question: TestQuestion | undefined): string | null {
+  if (question === "future") return FUTUR_SIMPLE_NOTE;
+  if (question === "futur-proche") return FUTUR_PROCHE_NOTE;
+  return null;
+}
+
+const TENSE_HINTS: Record<string, string> = {
+  Present: "Present: what is happening now. Je parle means I speak, or I am speaking.",
+  Imparfait: "Imparfait: what used to happen, or what was happening. Je parlais means I used to speak, or I was speaking.",
+  "Passé composé": "Passé composé: a completed past action. J'ai parlé means I spoke, or I have spoken.",
+  "Futur simple": "Futur simple: I will. Je parlerai means I will speak.",
+  "Futur proche": "Futur proche: I am going to. Je vais parler means I am going to speak.",
+  "Past participle": "Past participle: the past form used with avoir or être. Parlé means spoken.",
+};
+
+function TenseName({ name, stopClick = false }: { name: string; stopClick?: boolean }) {
+  const hint = TENSE_HINTS[name];
+  const [open, setOpen] = useState(false);
+  if (!hint) return <>{name}</>;
+
+  function show() {
+    setOpen(true);
+  }
+
+  function hide() {
+    setOpen(false);
+  }
+
+  function onClick(event: MouseEvent<HTMLSpanElement>) {
+    if (stopClick) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    setOpen(true);
+  }
+
+  return (
+    <span
+      className="tense-name"
+      tabIndex={0}
+      aria-expanded={open}
+      aria-label={`${name}. ${hint}`}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") hide();
+      }}
+    >
+      {name}
+      {open ? (
+        <span className="tense-hint" role="tooltip">
+          {hint}
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 function EnglishReveal({ text, id }: { text: string; id: string }) {
@@ -118,7 +183,7 @@ export function VerbPractice() {
 
   const sheet = useMemo(() => (verb ? studySheet(verb) : null), [verb]);
   const card = items[itemIndex];
-  const question = mode === "imparfait" ? "imparfait" : mode === "regular" ? card?.question : FOUR_QUESTIONS[questionIndex]?.id;
+  const question = mode === "imparfait" ? "imparfait" : mode === "regular" ? card?.question : TEST_QUESTIONS[questionIndex]?.id;
 
   function resetAnswer() {
     setTyped("");
@@ -158,7 +223,7 @@ export function VerbPractice() {
 
   function startTest(kind: "test" | "imparfait") {
     if (!verb) return;
-    const first = kind === "imparfait" ? "imparfait" : FOUR_QUESTIONS[0].id;
+    const first = kind === "imparfait" ? "imparfait" : TEST_QUESTIONS[0].id;
     setMode(kind);
     setQuestionIndex(0);
     setItems(testItemsForVerb(verb, first));
@@ -193,8 +258,8 @@ export function VerbPractice() {
       resetAnswer();
       return;
     }
-    if (mode === "test" && questionIndex + 1 < FOUR_QUESTIONS.length) {
-      const nextQuestion = FOUR_QUESTIONS[questionIndex + 1].id;
+    if (mode === "test" && questionIndex + 1 < TEST_QUESTIONS.length) {
+      const nextQuestion = TEST_QUESTIONS[questionIndex + 1].id;
       setQuestionIndex((value) => value + 1);
       setItems(testItemsForVerb(verb, nextQuestion));
       setItemIndex(0);
@@ -269,13 +334,14 @@ export function VerbPractice() {
       <main className="book">
         <BackLinks onBackToVerbs={backToVerbs} />
         <p className="kicker">
-          Regular structure · {verbGroup(card.infinitive)} · {questionLabel(question)}
+          Regular structure · {verbGroup(card.infinitive)} · <TenseName name={questionLabel(question)} />
         </p>
         <h1>{card.infinitive}</h1>
         <p className="lede">
-          Question {itemIndex + 1} of {items.length}. {questionLabel(question)}
+          Question {itemIndex + 1} of {items.length}. <TenseName name={questionLabel(question)} />
           {card.subject ? ` · ${card.subject}` : ""}. {styleLabel(card)}.
         </p>
+        {futureNote(question) ? <p className="muted small">{futureNote(question)}</p> : null}
         <section className="card flash">
           <p className="muted small">{card.infinitive}</p>
           <p className="french">{card.prompt}</p>
@@ -413,9 +479,9 @@ export function VerbPractice() {
         <p className="kicker">Conjugation</p>
         <h1>Verbs</h1>
         <p className="lede">
-          Open one verb. Study shows its forms. Test asks you to produce them. Each test has four questions: present
-          for every pronoun, the past participle, the passé composé, and the future. Imparfait stays available in study
-          and in its own test.
+          Open one verb. Study shows its forms. Test asks you to produce them. Each test has five questions: present
+          for every pronoun, the past participle, the passé composé, the futur proche, and the futur simple. Imparfait
+          stays available in study and in its own test.
         </p>
         <div className="row">
           <button className="btn" type="button" onClick={() => openVerb(randomPracticeVerb())}>
@@ -427,9 +493,10 @@ export function VerbPractice() {
         </div>
         <p className="muted small" style={{ marginTop: 16 }}>
           {PRACTICE_VERBS.length} verbs: {regularCount} regular -er, -ir, and -re verbs, including parler, finir, and
-          vendre, plus the twenty irregular verbs and their families. Future means the futur simple. A typed answer
-          needs the right form. If only the accents differ, the card says it was close and shows the correct spelling.
-          Regular structure practises the -er, -ir, and -re patterns with several regular verbs.
+          vendre, plus the twenty irregular verbs and their families. Futur simple means I will, as in je parlerai.
+          Futur proche means I am going to, as in je vais parler. A typed answer needs the right form. If only the
+          accents differ, the card says it was close and shows the correct spelling. Regular structure practises the
+          -er, -ir, and -re patterns with several regular verbs.
         </p>
         <nav className="verb-group-nav" aria-label="Verb groups">
           {VERB_GROUPS.map((item) => (
@@ -466,7 +533,7 @@ export function VerbPractice() {
         <p className="kicker">{sheet.group}</p>
         <h1>{sheet.infinitive}</h1>
         <EnglishReveal text={sheet.english} id="en-infinitive" />
-        <p className="lede">Study shows the forms. Test asks for the present, the past participle, the passé composé, and the future.</p>
+        <p className="lede">Study shows the forms. Test asks for the present, the past participle, the passé composé, the futur proche, and the futur simple.</p>
         <div className="row">
           <button className="btn" type="button" onClick={openStudy}>
             Study
@@ -475,7 +542,7 @@ export function VerbPractice() {
             Test
           </button>
           <button className="btn ghost" type="button" onClick={() => startTest("imparfait")}>
-            Test imparfait
+            Test <TenseName name="Imparfait" stopClick />
           </button>
           <button className="btn ghost" type="button" onClick={backToVerbs}>
             Back to verbs
@@ -495,31 +562,37 @@ export function VerbPractice() {
         <nav className="study-jump" aria-label="Study sections">
           {STUDY_JUMPS.map((item) => (
             <a key={item.id} href={`#${item.id}`}>
-              {item.label}
+              <TenseName name={item.label} />
             </a>
           ))}
         </nav>
         <section id="present" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2>Present</h2>
+          <h2><TenseName name="Present" /></h2>
           <FormTable rows={sheet.present} />
         </section>
         <section id="past-participle" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2>Past participle</h2>
+          <h2><TenseName name="Past participle" /></h2>
           <p className="french">{sheet.participle}</p>
           {sheet.agreement ? <p className="muted">Agreement: {sheet.agreement}</p> : null}
           <EnglishReveal text={sheet.participleEnglish} id="en-participle" />
         </section>
         <section id="passe-compose" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2>Passé composé</h2>
+          <h2><TenseName name="Passé composé" /></h2>
           <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
           <FormTable rows={sheet.passeCompose} />
         </section>
-        <section id="future" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2>Future</h2>
+        <section id="futur-proche" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2><TenseName name="Futur proche" /></h2>
+          <p className="muted small">{FUTUR_PROCHE_NOTE}</p>
+          <FormTable rows={sheet.futurProche} />
+        </section>
+        <section id="futur-simple" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2><TenseName name="Futur simple" /></h2>
+          <p className="muted small">{FUTUR_SIMPLE_NOTE}</p>
           <FormTable rows={sheet.future} />
         </section>
         <section id="imparfait" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2>Imparfait</h2>
+          <h2><TenseName name="Imparfait" /></h2>
           <FormTable rows={sheet.imparfait} />
         </section>
         <div className="row">
@@ -527,7 +600,7 @@ export function VerbPractice() {
             Test
           </button>
           <button className="btn ghost" type="button" onClick={() => startTest("imparfait")}>
-            Test imparfait
+            Test <TenseName name="Imparfait" stopClick />
           </button>
           <button className="btn ghost" type="button" onClick={backToThisVerb}>
             Back to this verb
@@ -544,10 +617,10 @@ export function VerbPractice() {
     return (
       <main className="book">
         <BackLinks onBackToVerbs={backToVerbs} onBackToVerb={backToThisVerb} />
-        <p className="kicker">{mode === "imparfait" ? "Imparfait" : "Test"}</p>
+        <p className="kicker">{mode === "imparfait" ? <TenseName name="Imparfait" /> : "Test"}</p>
         <h1>{sheet.infinitive}</h1>
         <p className="lede">
-          {mode === "imparfait" ? "The imparfait test is finished." : "The four questions are finished."}
+          {mode === "imparfait" ? "The imparfait test is finished." : "The five questions are finished."}
         </p>
         <div className="row">
           <button className="btn" type="button" onClick={openStudy}>
@@ -584,23 +657,24 @@ export function VerbPractice() {
     <main className="book">
       <BackLinks onBackToVerbs={backToVerbs} onBackToVerb={backToThisVerb} />
       <p className="kicker">
-        {sheet.infinitive} · {questionLabel(question)}
+        {sheet.infinitive} · <TenseName name={questionLabel(question)} />
       </p>
       <h1>Test</h1>
       {mode === "test" ? (
         <ol className="question-steps" aria-label="Test questions">
-          {FOUR_QUESTIONS.map((item, index) => (
+          {TEST_QUESTIONS.map((item, index) => (
             <li key={item.id} className={index === questionIndex ? "on" : undefined}>
-              {index + 1} {item.label}
+              {index + 1} <TenseName name={item.label} />
             </li>
           ))}
         </ol>
       ) : null}
       <p className="lede">
-        {questionNumber ? `Question ${questionNumber} of 4. ` : ""}
-        {questionLabel(question)}
+        {questionNumber ? `Question ${questionNumber} of ${TEST_QUESTIONS.length}. ` : ""}
+        <TenseName name={questionLabel(question)} />
         {card.subject ? ` · ${card.subject}` : ""}. {styleLabel(card)}.
       </p>
+      {futureNote(question) ? <p className="muted small">{futureNote(question)}</p> : null}
       <section className="card flash">
         <p className="muted small">{card.infinitive}</p>
         <p className="french">{card.prompt}</p>
