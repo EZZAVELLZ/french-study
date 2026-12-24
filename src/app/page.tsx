@@ -67,7 +67,7 @@ export default function HomePage() {
               <span className="contents-num">V</span>
               <span>
                 <strong>Verbs</strong>
-                <span className="muted">Conjugation practice for one tense at a time</span>
+                <span className="muted">Study a verb, then test its forms</span>
               </span>
             </Link>
           </li>

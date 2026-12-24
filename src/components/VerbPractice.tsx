@@ -1,18 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  cardsForTense,
   checkTypedAnswer,
-  PRACTICE_TENSES,
+  isRegularVerb,
+  PRACTICE_VERBS,
+  randomPracticeVerb,
+  studySheet,
+  testItemsForVerb,
+  verbGroup,
   type CheckResult,
-  type PracticeTense,
+  type StudyRow,
+  type TestQuestion,
   type VerbCard,
 } from "@/data/verb-practice";
 
-function tenseLabel(tense: PracticeTense): string {
-  return PRACTICE_TENSES.find((item) => item.id === tense)?.label ?? tense;
-}
+const FOUR_QUESTIONS: { id: TestQuestion; label: string }[] = [
+  { id: "present", label: "Present" },
+  { id: "participle", label: "Past participle" },
+  { id: "passe-compose", label: "Passé composé" },
+  { id: "future", label: "Future" },
+];
 
 function styleLabel(card: VerbCard): string {
   if (card.style === "type") return "Type the answer and check it";
@@ -20,10 +28,47 @@ function styleLabel(card: VerbCard): string {
   return "Choose the full form";
 }
 
+function questionLabel(question: TestQuestion): string {
+  if (question === "imparfait") return "Imparfait";
+  return FOUR_QUESTIONS.find((item) => item.id === question)?.label ?? question;
+}
+
+function EnglishReveal({ text, id }: { text: string; id: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="english-reveal">
+      <button className="btn ghost" type="button" onClick={() => setOpen((value) => !value)}>
+        {open ? "Hide English" : "Show English"}
+      </button>
+      {open ? (
+        <p className="english-pop" role="status" id={id}>
+          {text}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function FormTable({ rows }: { rows: StudyRow[] }) {
+  return (
+    <div className="study-forms">
+      {rows.map((row) => (
+        <div key={row.subject} className="study-form-row">
+          <span>{row.subject}</span>
+          <strong>{row.form}</strong>
+          <EnglishReveal text={row.english} id={`en-${row.subject}-${row.form}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function VerbPractice() {
-  const [tense, setTense] = useState<PracticeTense | null>(null);
-  const [deck, setDeck] = useState<VerbCard[]>([]);
-  const [index, setIndex] = useState(0);
+  const [verb, setVerb] = useState<string | null>(null);
+  const [mode, setMode] = useState<"card" | "study" | "test" | "imparfait">("card");
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [items, setItems] = useState<VerbCard[]>([]);
+  const [itemIndex, setItemIndex] = useState(0);
   const [typed, setTyped] = useState("");
   const [ending, setEnding] = useState<string | null>(null);
   const [aux, setAux] = useState<string | null>(null);
@@ -31,15 +76,11 @@ export function VerbPractice() {
   const [choice, setChoice] = useState<string | null>(null);
   const [result, setResult] = useState<CheckResult | null>(null);
   const [shown, setShown] = useState("");
+  const [finished, setFinished] = useState(false);
 
-  const card = deck[index];
-
-  function start(next: PracticeTense) {
-    setTense(next);
-    setDeck(cardsForTense(next));
-    setIndex(0);
-    resetAnswer();
-  }
+  const sheet = useMemo(() => (verb ? studySheet(verb) : null), [verb]);
+  const card = items[itemIndex];
+  const question = mode === "imparfait" ? "imparfait" : FOUR_QUESTIONS[questionIndex]?.id;
 
   function resetAnswer() {
     setTyped("");
@@ -51,13 +92,44 @@ export function VerbPractice() {
     setShown("");
   }
 
-  function nextCard() {
-    if (index + 1 >= deck.length && tense) {
-      setDeck(cardsForTense(tense));
-      setIndex(0);
-    } else {
-      setIndex((value) => value + 1);
+  function openVerb(next: string) {
+    setVerb(next);
+    setMode("card");
+    setFinished(false);
+    resetAnswer();
+  }
+
+  function openStudy() {
+    setMode("study");
+  }
+
+  function startTest(kind: "test" | "imparfait") {
+    if (!verb) return;
+    const first = kind === "imparfait" ? "imparfait" : FOUR_QUESTIONS[0].id;
+    setMode(kind);
+    setQuestionIndex(0);
+    setItems(testItemsForVerb(verb, first));
+    setItemIndex(0);
+    setFinished(false);
+    resetAnswer();
+  }
+
+  function nextItem() {
+    if (!verb || !question) return;
+    if (itemIndex + 1 < items.length) {
+      setItemIndex((value) => value + 1);
+      resetAnswer();
+      return;
     }
+    if (mode === "test" && questionIndex + 1 < FOUR_QUESTIONS.length) {
+      const nextQuestion = FOUR_QUESTIONS[questionIndex + 1].id;
+      setQuestionIndex((value) => value + 1);
+      setItems(testItemsForVerb(verb, nextQuestion));
+      setItemIndex(0);
+      resetAnswer();
+      return;
+    }
+    setFinished(true);
     resetAnswer();
   }
 
@@ -90,65 +162,162 @@ export function VerbPractice() {
     mark(card.accepted.includes(option) ? "right" : "wrong", card.preferred);
   }
 
-  if (!tense) {
+  if (!verb) {
+    const regularCount = PRACTICE_VERBS.filter((item) => isRegularVerb(item)).length;
     return (
       <main className="book">
         <p className="kicker">Conjugation</p>
         <h1>Verbs</h1>
         <p className="lede">
-          Choose a tense. The cards then drill that tense only: regular -er, -ir and -re verbs, the twenty irregular
-          verbs, and their families. Each card uses one subject: je, tu, il/elle/on, nous, vous, or ils/elles. Passé
-          composé cards also ask elle and elles, so the past participle can agree.
+          Open one verb. Study shows its forms. Test asks you to produce them. Each test has four questions: present
+          for every pronoun, the past participle, the passé composé, and the future. Imparfait stays available in study
+          and in its own test.
         </p>
         <div className="row">
-          {PRACTICE_TENSES.map((item) => (
-            <button key={item.id} className="btn" type="button" onClick={() => start(item.id)}>
-              {item.label}
+          <button className="btn" type="button" onClick={() => openVerb(randomPracticeVerb())}>
+            Random verb
+          </button>
+        </div>
+        <p className="muted small" style={{ marginTop: 16 }}>
+          {PRACTICE_VERBS.length} verbs: {regularCount} regular -er, -ir, and -re verbs, including parler, finir, and
+          vendre, plus the twenty irregular verbs and their families. Future means the futur simple. A typed answer
+          needs the right form. If only the accents differ, the card says it was close and shows the correct spelling.
+        </p>
+        <div className="verb-pick">
+          {PRACTICE_VERBS.map((item) => (
+            <button key={item} className="word-btn" type="button" onClick={() => openVerb(item)}>
+              {item}
             </button>
           ))}
         </div>
-        <p className="muted small" style={{ marginTop: 16 }}>
-          Future means the futur simple, such as je parlerai. A typed answer needs the right form. If only the accents
-          differ, the card says it was close and shows the correct spelling.
-        </p>
       </main>
     );
   }
 
-  if (!card) {
+  if (!sheet) return null;
+
+  if (mode === "card") {
+    return (
+      <main className="book">
+        <p className="kicker">{sheet.group}</p>
+        <h1>{sheet.infinitive}</h1>
+        <EnglishReveal text={sheet.english} id="en-infinitive" />
+        <p className="lede">Study shows the forms. Test asks for the present, the past participle, the passé composé, and the future.</p>
+        <div className="row">
+          <button className="btn" type="button" onClick={openStudy}>
+            Study
+          </button>
+          <button className="btn" type="button" onClick={() => startTest("test")}>
+            Test
+          </button>
+          <button className="btn ghost" type="button" onClick={() => startTest("imparfait")}>
+            Test imparfait
+          </button>
+          <button className="btn ghost" type="button" onClick={() => setVerb(null)}>
+            All verbs
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (mode === "study") {
+    return (
+      <main className="book">
+        <p className="kicker">Study · {sheet.group}</p>
+        <h1>{sheet.infinitive}</h1>
+        <EnglishReveal text={sheet.english} id="en-study-infinitive" />
+        <section className="card" style={{ marginBottom: 14 }}>
+          <h2>Present</h2>
+          <FormTable rows={sheet.present} />
+        </section>
+        <section className="card" style={{ marginBottom: 14 }}>
+          <h2>Past participle</h2>
+          <p className="french">{sheet.participle}</p>
+          {sheet.agreement ? <p className="muted">Agreement: {sheet.agreement}</p> : null}
+          <EnglishReveal text={sheet.participleEnglish} id="en-participle" />
+        </section>
+        <section className="card" style={{ marginBottom: 14 }}>
+          <h2>Passé composé</h2>
+          <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
+          <FormTable rows={sheet.passeCompose} />
+        </section>
+        <section className="card" style={{ marginBottom: 14 }}>
+          <h2>Future</h2>
+          <FormTable rows={sheet.future} />
+        </section>
+        <section className="card" style={{ marginBottom: 14 }}>
+          <h2>Imparfait</h2>
+          <FormTable rows={sheet.imparfait} />
+        </section>
+        <div className="row">
+          <button className="btn" type="button" onClick={() => startTest("test")}>
+            Test
+          </button>
+          <button className="btn ghost" type="button" onClick={() => startTest("imparfait")}>
+            Test imparfait
+          </button>
+          <button className="btn ghost" type="button" onClick={() => setMode("card")}>
+            Back to the verb
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (finished) {
+    return (
+      <main className="book">
+        <p className="kicker">{mode === "imparfait" ? "Imparfait" : "Test"}</p>
+        <h1>{sheet.infinitive}</h1>
+        <p className="lede">
+          {mode === "imparfait" ? "The imparfait test is finished." : "The four questions are finished."}
+        </p>
+        <div className="row">
+          <button className="btn" type="button" onClick={openStudy}>
+            Study
+          </button>
+          <button className="btn" type="button" onClick={() => startTest(mode === "imparfait" ? "imparfait" : "test")}>
+            Test again
+          </button>
+          <button className="btn ghost" type="button" onClick={() => openVerb(randomPracticeVerb())}>
+            Random verb
+          </button>
+          <button className="btn ghost" type="button" onClick={() => setVerb(null)}>
+            All verbs
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (!card || !question) {
     return (
       <main className="book">
         <h1>Verbs</h1>
-        <p>Preparing the cards.</p>
+        <p>Preparing the test.</p>
       </main>
     );
   }
 
   const answered = result !== null;
+  const questionNumber = mode === "imparfait" ? null : questionIndex + 1;
 
   return (
     <main className="book">
-      <p className="kicker">{tenseLabel(tense)}</p>
-      <h1>Verbs</h1>
-      <p className="lede">
-        Card {index + 1} of {deck.length}. {styleLabel(card)}.
+      <p className="kicker">
+        {sheet.infinitive} · {questionLabel(question)}
       </p>
-      <div className="row" style={{ marginBottom: 16 }}>
-        {PRACTICE_TENSES.map((item) => (
-          <button
-            key={item.id}
-            className={item.id === tense ? "btn" : "btn ghost"}
-            type="button"
-            onClick={() => start(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
+      <h1>Test</h1>
+      <p className="lede">
+        {questionNumber ? `Question ${questionNumber} of 4. ` : ""}
+        {questionLabel(question)}
+        {card.subject ? ` · ${card.subject}` : ""}. {styleLabel(card)}.
+      </p>
       <section className="card flash">
         <p className="muted small">{card.infinitive}</p>
         <p className="french">{card.prompt}</p>
+        <EnglishReveal key={card.id} text={card.english} id="en-test" />
         {card.style === "type" ? (
           <form
             onSubmit={(event) => {
@@ -157,7 +326,7 @@ export function VerbPractice() {
             }}
           >
             <label className="small" htmlFor="verb-answer">
-              Type the full form, including the subject.
+              {card.question === "participle" ? "Type the past participle." : "Type the full form, including the subject."}
             </label>
             <input
               id="verb-answer"
@@ -206,7 +375,7 @@ export function VerbPractice() {
             <div className="row">
               {card.auxOptions?.map((option) => (
                 <button
-                  key={option}
+                  key={`${option}-aux`}
                   className={`btn ghost${aux === option ? " picked" : ""}`}
                   type="button"
                   disabled={answered}
@@ -222,7 +391,7 @@ export function VerbPractice() {
             <div className="row">
               {card.participleOptions?.map((option) => (
                 <button
-                  key={option}
+                  key={`${option}-part`}
                   className={`btn ghost${participle === option ? " picked" : ""}`}
                   type="button"
                   disabled={answered}
@@ -260,19 +429,20 @@ export function VerbPractice() {
         ) : null}
 
         {result === "right" ? <p className="feedback ok">Right. {shown}</p> : null}
-        {result === "close" ? (
-          <p className="feedback close">Close. The accents differ. The correct spelling is {shown}.</p>
-        ) : null}
+        {result === "close" ? <p className="feedback close">Close. The accents differ. The correct spelling is {shown}.</p> : null}
         {result === "wrong" ? <p className="feedback bad">Not yet. The correct form is {shown}.</p> : null}
         {answered && card.note ? <p className="muted small">{card.note}</p> : null}
         {answered ? (
           <div className="row" style={{ marginTop: 12 }}>
-            <button className="btn" type="button" onClick={nextCard}>
-              Next card
+            <button className="btn" type="button" onClick={nextItem}>
+              Next
             </button>
           </div>
         ) : null}
       </section>
+      <p className="muted small" style={{ marginTop: 12 }}>
+        {verbGroup(sheet.infinitive)}
+      </p>
     </main>
   );
 }

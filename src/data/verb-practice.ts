@@ -1,3 +1,4 @@
+import { vocabulary } from "./catalog";
 import { conjugationFor, withSubject, type VerbConjugation } from "./conjugations";
 
 export const PRACTICE_TENSES = [
@@ -9,24 +10,9 @@ export const PRACTICE_TENSES = [
 
 export type PracticeTense = (typeof PRACTICE_TENSES)[number]["id"];
 export type QuestionStyle = "type" | "ending" | "choice";
+export type TestQuestion = "present" | "participle" | "passe-compose" | "future" | "imparfait";
 
-export const PRACTICE_VERBS = [
-  "parler",
-  "finir",
-  "vendre",
-  "manger",
-  "travailler",
-  "chercher",
-  "trouver",
-  "demander",
-  "choisir",
-  "réussir",
-  "remplir",
-  "grandir",
-  "attendre",
-  "répondre",
-  "perdre",
-  "entendre",
+const IRREGULAR_VERBS = [
   "être",
   "avoir",
   "aller",
@@ -47,6 +33,9 @@ export const PRACTICE_VERBS = [
   "connaître",
   "recevoir",
   "partir",
+] as const;
+
+const FAMILY_VERBS = [
   "apprendre",
   "comprendre",
   "permettre",
@@ -61,6 +50,25 @@ export const PRACTICE_VERBS = [
   "décrire",
   "inscrire",
   "repartir",
+] as const;
+
+const NOTE_REGULARS = [
+  "parler",
+  "finir",
+  "vendre",
+  "manger",
+  "travailler",
+  "chercher",
+  "trouver",
+  "demander",
+  "choisir",
+  "réussir",
+  "remplir",
+  "grandir",
+  "attendre",
+  "répondre",
+  "perdre",
+  "entendre",
 ] as const;
 
 const SIX_SUBJECTS = [
@@ -88,19 +96,20 @@ const PASSE_SUBJECTS: { label: string; index: number; agreement: AgreementKind }
 
 const AVOIR = ["ai", "as", "a", "avons", "avez", "ont"] as const;
 const ETRE = ["suis", "es", "est", "sommes", "êtes", "sont"] as const;
-
 const IMPERFECT_ENDINGS = ["ais", "ais", "ait", "ions", "iez", "aient"] as const;
 const FUTURE_ENDINGS = ["ai", "as", "a", "ons", "ez", "ont"] as const;
 
 export type VerbCard = {
   id: string;
-  tense: PracticeTense;
+  tense: PracticeTense | "participle";
+  question: TestQuestion;
   style: QuestionStyle;
   infinitive: string;
   subject: string;
   prompt: string;
   preferred: string;
   accepted: string[];
+  english: string;
   note?: string;
   stem?: string;
   ending?: string;
@@ -113,11 +122,273 @@ export type VerbCard = {
   choices?: string[];
 };
 
+export type StudyRow = { subject: string; form: string; english: string };
+
+export type StudySheet = {
+  infinitive: string;
+  english: string;
+  group: string;
+  present: StudyRow[];
+  imparfait: StudyRow[];
+  future: StudyRow[];
+  participle: string;
+  participleEnglish: string;
+  agreement?: string;
+  passeCompose: StudyRow[];
+  auxiliary: "avoir" | "être";
+};
+
 function verbOrThrow(infinitive: string): VerbConjugation {
   const verb = conjugationFor(infinitive);
   if (!verb) throw new Error(`Missing conjugation for ${infinitive}`);
   if (!verb.future) throw new Error(`Missing future for ${infinitive}`);
   return verb;
+}
+
+function isRegularEr(verb: VerbConjugation): boolean {
+  if (!verb.infinitive.endsWith("er")) return false;
+  if (verb.infinitive === "aller" || verb.infinitive === "envoyer") return false;
+  return verb.present[3].endsWith("ons") && verb.present[4].endsWith("ez") && verb.present[5].endsWith("ent");
+}
+
+function isRegularIr(verb: VerbConjugation): boolean {
+  return verb.infinitive.endsWith("ir") && verb.present[3].endsWith("issons") && verb.participle.endsWith("i");
+}
+
+function isRegularRe(verb: VerbConjugation): boolean {
+  if (!verb.infinitive.endsWith("re")) return false;
+  const stem = verb.infinitive.slice(0, -2);
+  return (
+    verb.present[0] === `${stem}s` &&
+    verb.present[2] === stem &&
+    verb.present[3] === `${stem}ons` &&
+    verb.present[5] === `${stem}ent` &&
+    verb.participle === `${stem}u`
+  );
+}
+
+function regularGroup(verb: VerbConjugation): string | null {
+  if (isRegularEr(verb)) return "Regular -er";
+  if (isRegularIr(verb)) return "Regular -ir";
+  if (isRegularRe(verb)) return "Regular -re";
+  return null;
+}
+
+function bookVerbNames(): string[] {
+  return [...new Set(vocabulary.filter((item) => item.category === "verb").map((item) => item.french))];
+}
+
+function buildPracticeVerbs(): string[] {
+  const names = new Set<string>([...NOTE_REGULARS, ...IRREGULAR_VERBS, ...FAMILY_VERBS]);
+  for (const name of bookVerbNames()) {
+    const verb = conjugationFor(name);
+    if (verb && regularGroup(verb)) names.add(name);
+  }
+  return [...names].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+export const PRACTICE_VERBS = buildPracticeVerbs();
+
+export function verbGroup(infinitive: string): string {
+  if ((IRREGULAR_VERBS as readonly string[]).includes(infinitive)) return "Irregular";
+  if ((FAMILY_VERBS as readonly string[]).includes(infinitive)) return "Irregular family";
+  const verb = conjugationFor(infinitive);
+  return (verb && regularGroup(verb)) || "Verb";
+}
+
+export function isRegularVerb(infinitive: string): boolean {
+  const group = verbGroup(infinitive);
+  return group.startsWith("Regular");
+}
+
+export function randomPracticeVerb(): string {
+  return PRACTICE_VERBS[Math.floor(Math.random() * PRACTICE_VERBS.length)];
+}
+
+const EXTRA_ENGLISH: Record<string, string> = {
+  décrire: "to describe",
+  défaire: "to undo",
+  grandir: "to grow",
+  inscrire: "to register",
+  maintenir: "to maintain",
+  refaire: "to redo",
+  remplir: "to fill",
+  repartir: "to leave again",
+};
+
+const IRREGULAR_ENGLISH: Record<string, { third?: string; past: string; participle: string; ing?: string }> = {
+  be: { third: "is", past: "was", participle: "been", ing: "being" },
+  have: { third: "has", past: "had", participle: "had", ing: "having" },
+  go: { third: "goes", past: "went", participle: "gone" },
+  do: { third: "does", past: "did", participle: "done" },
+  make: { past: "made", participle: "made" },
+  can: { third: "can", past: "could", participle: "been able", ing: "being able" },
+  must: { third: "must", past: "had to", participle: "had to", ing: "having to" },
+  know: { past: "knew", participle: "known" },
+  see: { past: "saw", participle: "seen" },
+  come: { past: "came", participle: "come" },
+  take: { past: "took", participle: "taken" },
+  put: { past: "put", participle: "put", ing: "putting" },
+  say: { third: "says", past: "said", participle: "said" },
+  tell: { past: "told", participle: "told" },
+  read: { past: "read", participle: "read" },
+  write: { past: "wrote", participle: "written" },
+  drink: { past: "drank", participle: "drunk" },
+  leave: { past: "left", participle: "left" },
+  learn: { past: "learnt", participle: "learnt" },
+  understand: { past: "understood", participle: "understood" },
+  become: { past: "became", participle: "become" },
+  hold: { past: "held", participle: "held" },
+  keep: { past: "kept", participle: "kept" },
+  buy: { past: "bought", participle: "bought" },
+  choose: { past: "chose", participle: "chosen" },
+  cost: { past: "cost", participle: "cost" },
+  cut: { past: "cut", participle: "cut", ing: "cutting" },
+  find: { past: "found", participle: "found" },
+  forget: { past: "forgot", participle: "forgotten", ing: "forgetting" },
+  forgive: { past: "forgave", participle: "forgiven" },
+  give: { past: "gave", participle: "given" },
+  grow: { past: "grew", participle: "grown" },
+  hear: { past: "heard", participle: "heard" },
+  lose: { past: "lost", participle: "lost" },
+  meet: { past: "met", participle: "met" },
+  pay: { past: "paid", participle: "paid" },
+  sell: { past: "sold", participle: "sold" },
+  sleep: { past: "slept", participle: "slept" },
+  speak: { past: "spoke", participle: "spoken" },
+  spend: { past: "spent", participle: "spent" },
+  throw: { past: "threw", participle: "thrown" },
+  eat: { past: "ate", participle: "eaten" },
+  get: { past: "got", participle: "got", ing: "getting" },
+  undo: { third: "undoes", past: "undid", participle: "undone" },
+  redo: { third: "redoes", past: "redid", participle: "redone" },
+  run: { past: "ran", participle: "run", ing: "running" },
+};
+
+const DOUBLE_ENGLISH = new Set(["prefer", "regret", "travel", "program"]);
+
+function englishFor(infinitive: string): string {
+  return (
+    EXTRA_ENGLISH[infinitive] ??
+    vocabulary.find((item) => item.category === "verb" && item.french === infinitive)?.english ??
+    ""
+  );
+}
+
+function englishBase(infinitive: string): string {
+  const gloss = englishFor(infinitive);
+  if (infinitive === "pouvoir") return "can";
+  if (infinitive === "devoir") return "must";
+  const first = gloss.split(/,|;/)[0]?.trim() ?? "";
+  return first.replace(/^to /, "").replace(/\s*\(.*\)$/, "").trim();
+}
+
+function splitEnglish(base: string): { head: string; rest: string } {
+  const [head, ...rest] = base.split(" ");
+  return { head, rest: rest.join(" ") };
+}
+
+function thirdPerson(head: string): string {
+  const irregular = IRREGULAR_ENGLISH[head]?.third;
+  if (irregular) return irregular;
+  if (/(s|sh|ch|x|o|z)$/.test(head)) return `${head}es`;
+  if (/[^aeiou]y$/.test(head)) return `${head.slice(0, -1)}ies`;
+  return `${head}s`;
+}
+
+function pastEnglish(head: string): string {
+  const irregular = IRREGULAR_ENGLISH[head]?.past;
+  if (irregular) return irregular;
+  if (head.endsWith("e")) return `${head}d`;
+  if (/[^aeiou]y$/.test(head)) return `${head.slice(0, -1)}ied`;
+  if (DOUBLE_ENGLISH.has(head)) return `${head}${head.slice(-1)}ed`;
+  return `${head}ed`;
+}
+
+function participleEnglish(head: string): string {
+  return IRREGULAR_ENGLISH[head]?.participle ?? pastEnglish(head);
+}
+
+function ingEnglish(head: string): string {
+  const irregular = IRREGULAR_ENGLISH[head]?.ing;
+  if (irregular) return irregular;
+  if (head.endsWith("ie")) return `${head.slice(0, -2)}ying`;
+  if (head.endsWith("e") && !head.endsWith("ee")) return `${head.slice(0, -1)}ing`;
+  if (DOUBLE_ENGLISH.has(head)) return `${head}${head.slice(-1)}ing`;
+  return `${head}ing`;
+}
+
+function withRest(form: string, rest: string): string {
+  return rest ? `${form} ${rest}` : form;
+}
+
+function subjectEnglish(subject: string): { pronoun: string; third: boolean; plural: boolean } {
+  if (subject === "je") return { pronoun: "I", third: false, plural: false };
+  if (subject === "tu" || subject === "vous") return { pronoun: "you", third: false, plural: true };
+  if (subject === "il") return { pronoun: "he", third: true, plural: false };
+  if (subject === "elle") return { pronoun: "she", third: true, plural: false };
+  if (subject === "on") return { pronoun: "one", third: true, plural: false };
+  if (subject === "il/elle/on") return { pronoun: "he, she, or one", third: true, plural: false };
+  if (subject === "nous") return { pronoun: "we", third: false, plural: true };
+  return { pronoun: "they", third: false, plural: true };
+}
+
+function bePresent(subject: string): string {
+  if (subject === "je") return "I am";
+  if (subject === "tu" || subject === "vous") return "you are";
+  if (subject === "nous") return "we are";
+  if (subject === "ils" || subject === "elles" || subject === "ils/elles") return "they are";
+  if (subject === "elle") return "she is";
+  if (subject === "on") return "one is";
+  if (subject === "il") return "he is";
+  return "he, she, or one is";
+}
+
+function bePast(subject: string): string {
+  const who = subjectEnglish(subject);
+  if (who.pronoun === "I" || who.third) return `${who.pronoun} was`;
+  return `${who.pronoun} were`;
+}
+
+export function englishParticiple(infinitive: string): string {
+  const { head, rest } = splitEnglish(englishBase(infinitive));
+  return withRest(participleEnglish(head), rest);
+}
+
+export function englishSentence(infinitive: string, tense: PracticeTense | "participle", subject: string): string {
+  if (tense === "participle") return englishParticiple(infinitive);
+  const who = subjectEnglish(subject);
+  if (infinitive === "être") {
+    if (tense === "present") return bePresent(subject);
+    if (tense === "imparfait") return bePast(subject);
+    if (tense === "future") return `${who.pronoun} will be`;
+    return `${who.pronoun} ${who.pronoun === "I" || who.third ? "was" : "were"}`;
+  }
+  const { head, rest } = splitEnglish(englishBase(infinitive));
+  if (tense === "present") {
+    if (infinitive === "pouvoir") return `${who.pronoun} can`;
+    if (infinitive === "devoir") return `${who.pronoun} must`;
+    const verb = who.third ? thirdPerson(head) : head;
+    return `${who.pronoun} ${withRest(verb, rest)}`;
+  }
+  if (tense === "future") {
+    if (infinitive === "pouvoir") return `${who.pronoun} will be able to`;
+    if (infinitive === "devoir") return `${who.pronoun} will have to`;
+    return `${who.pronoun} will ${withRest(head, rest)}`;
+  }
+  if (tense === "imparfait") {
+    if (infinitive === "pouvoir") return `${who.pronoun} could`;
+    if (infinitive === "devoir") return `${who.pronoun} had to`;
+    if (infinitive === "avoir") return `${who.pronoun} had`;
+    const was = who.pronoun === "I" || who.third ? "was" : "were";
+    return `${who.pronoun} ${was} ${withRest(ingEnglish(head), rest)}`;
+  }
+  if (infinitive === "pouvoir") {
+    const was = who.pronoun === "I" || who.third ? "was" : "were";
+    return `${who.pronoun} ${was} able to`;
+  }
+  if (infinitive === "devoir") return `${who.pronoun} had to`;
+  return `${who.pronoun} ${withRest(pastEnglish(head), rest)}`;
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -183,14 +454,16 @@ function splitEnding(form: string, tense: PracticeTense, index: number): { stem:
   };
   if (special[form]) return special[form];
   const candidates = [
-    ["s", "x", "e"],
-    ["es", "s", "x"],
-    ["t", "d", "e"],
+    ["s", "x", "e", "è"],
+    ["es", "s", "x", "ès"],
+    ["t", "d", "e", "è"],
     ["ons"],
     ["ez", "es"],
     ["ent"],
   ][index];
-  const ending = [...candidates].sort((a, b) => b.length - a.length).find((item) => form.endsWith(item) && form.length > item.length);
+  const ending = [...candidates]
+    .sort((a, b) => b.length - a.length)
+    .find((item) => form.endsWith(item) && form.length > item.length);
   if (!ending) return { stem: form.slice(0, -1), ending: form.slice(-1) };
   return { stem: form.slice(0, -ending.length), ending };
 }
@@ -213,8 +486,7 @@ function passePhrases(verb: VerbConjugation, subject: (typeof PASSE_SUBJECTS)[nu
 }
 
 function endingDistractors(correct: string, pool: string[]): string[] {
-  const options = unique([correct, ...shuffle(pool.filter((item) => item !== correct))]).slice(0, 4);
-  return shuffle(options);
+  return shuffle(unique([correct, ...shuffle(pool.filter((item) => item !== correct))]).slice(0, 4));
 }
 
 function choiceDistractors(correct: string, pool: string[]): string[] {
@@ -225,7 +497,9 @@ function choiceDistractors(correct: string, pool: string[]): string[] {
 function agreementNote(verb: VerbConjugation, kind: AgreementKind): string | undefined {
   if (verb.auxiliary !== "être" || !verb.agreement) return undefined;
   if (kind === "je-tu") return `A man writes ${verb.agreement.m}. A woman writes ${verb.agreement.f}.`;
-  if (kind === "nous") return `A group of men or a mixed group writes ${verb.agreement.mp}. A group of women writes ${verb.agreement.fp}.`;
+  if (kind === "nous") {
+    return `A group of men or a mixed group writes ${verb.agreement.mp}. A group of women writes ${verb.agreement.fp}.`;
+  }
   if (kind === "vous") {
     return `Vous can agree as ${verb.agreement.m}, ${verb.agreement.f}, ${verb.agreement.mp}, or ${verb.agreement.fp}.`;
   }
@@ -235,6 +509,7 @@ function agreementNote(verb: VerbConjugation, kind: AgreementKind): string | und
 function makeSimpleCard(
   verb: VerbConjugation,
   tense: PracticeTense,
+  question: TestQuestion,
   subject: (typeof SIX_SUBJECTS)[number],
   style: QuestionStyle,
   serial: number,
@@ -246,14 +521,16 @@ function makeSimpleCard(
   const fullPool = SIX_SUBJECTS.flatMap((item) => simpleAccepted(item.label, simpleForm(verb, tense, item.index)));
   const accepted = simpleAccepted(subject.label, form);
   const card: VerbCard = {
-    id: `${tense}-${verb.infinitive}-${subject.label}-${style}-${serial}`,
+    id: `${question}-${verb.infinitive}-${subject.label}-${style}-${serial}`,
     tense,
+    question,
     style,
     infinitive: verb.infinitive,
     subject: subject.label,
     prompt: `${subject.label} · ${verb.infinitive}`,
     preferred: accepted[0],
     accepted,
+    english: englishSentence(verb.infinitive, tense, subject.label),
   };
   if (style === "ending") {
     card.stem = split.stem;
@@ -263,7 +540,10 @@ function makeSimpleCard(
     card.prompt = `${lead}___`;
   }
   if (style === "choice") {
-    card.choices = choiceDistractors(accepted[0], fullPool.filter((item) => !accepted.includes(item)));
+    card.choices = choiceDistractors(
+      accepted[0],
+      fullPool.filter((item) => !accepted.includes(item)),
+    );
   }
   return card;
 }
@@ -283,16 +563,23 @@ function makePasseCard(
   const participlePool =
     verb.agreement && verb.auxiliary === "être"
       ? [verb.agreement.m, verb.agreement.f, verb.agreement.mp, verb.agreement.fp, verb.infinitive]
-      : [verb.participle, `${verb.participle}e`, `${verb.participle}s`, verb.infinitive.replace(/er$/, "é").replace(/ir$/, "i").replace(/re$/, "u")];
+      : [
+          verb.participle,
+          `${verb.participle}e`,
+          `${verb.participle}s`,
+          verb.infinitive.replace(/er$/, "é").replace(/ir$/, "i").replace(/re$/, "u"),
+        ];
   const card: VerbCard = {
     id: `passe-compose-${verb.infinitive}-${subject.label}-${style}-${serial}`,
     tense: "passe-compose",
+    question: "passe-compose",
     style,
     infinitive: verb.infinitive,
     subject: subject.label,
     prompt: `${subject.label} · ${verb.infinitive}`,
     preferred,
     accepted,
+    english: englishSentence(verb.infinitive, "passe-compose", subject.label),
     note: agreementNote(verb, subject.agreement),
   };
   if (style === "ending") {
@@ -304,22 +591,17 @@ function makePasseCard(
     const optionCount = Math.max(4, participles.length);
     card.participleOptions = shuffle(unique([...participles, ...shuffle(wrongParts)]).slice(0, optionCount));
     card.prompt = `${subject.label} · auxiliary and participle`;
-    if (subject.agreement === "je-tu" || subject.agreement === "nous" || subject.agreement === "vous") {
-      card.note = agreementNote(verb, subject.agreement);
-    }
   }
   if (style === "choice") {
     const wrong = [
       `${phrase(subject.label, verb.auxiliary === "être" ? AVOIR[subject.index] : ETRE[subject.index])} ${participle}`,
       `${phrase(subject.label, aux)} ${verb.infinitive}`,
-      `${phrase(subject.label, aux)} ${verb.auxiliary === "être" && verb.agreement ? verb.agreement.m : `${verb.participle}s`}`,
+      `${phrase(subject.label, aux)} ${
+        verb.auxiliary === "être" && verb.agreement ? verb.agreement.m : `${verb.participle}s`
+      }`,
     ];
-    if (subject.agreement === "f" && verb.agreement) {
-      wrong.push(`${phrase(subject.label, aux)} ${verb.agreement.m}`);
-    }
-    if (subject.agreement === "fp" && verb.agreement) {
-      wrong.push(`${phrase(subject.label, aux)} ${verb.agreement.mp}`);
-    }
+    if (subject.agreement === "f" && verb.agreement) wrong.push(`${phrase(subject.label, aux)} ${verb.agreement.m}`);
+    if (subject.agreement === "fp" && verb.agreement) wrong.push(`${phrase(subject.label, aux)} ${verb.agreement.mp}`);
     const pool = [...wrong, ...PASSE_SUBJECTS.flatMap((item) => passePhrases(verb, item))].filter(
       (item) => !accepted.includes(item),
     );
@@ -328,26 +610,111 @@ function makePasseCard(
   return card;
 }
 
-export function cardsForTense(tense: PracticeTense): VerbCard[] {
-  const styles: QuestionStyle[] = ["type", "ending", "choice"];
-  const cards: VerbCard[] = [];
-  let serial = 0;
-  if (tense === "passe-compose") {
-    const pairs = shuffle(PRACTICE_VERBS.flatMap((infinitive) => PASSE_SUBJECTS.map((subject) => ({ infinitive, subject }))));
-    for (const pair of pairs) {
-      const verb = verbOrThrow(pair.infinitive);
-      cards.push(makePasseCard(verb, pair.subject, styles[serial % 3], serial));
-      serial += 1;
-    }
-    return cards;
+function participleEnding(participle: string): string {
+  const endings = ["ées", "és", "ée", "es", "is", "it", "us", "é", "i", "u", "s", "t"];
+  return endings.find((ending) => participle.endsWith(ending)) ?? participle.slice(-1);
+}
+
+function makeParticipleCard(verb: VerbConjugation, style: QuestionStyle): VerbCard {
+  const accepted = [verb.participle];
+  const ending = participleEnding(verb.participle);
+  const stem = verb.participle.slice(0, verb.participle.length - ending.length);
+  const card: VerbCard = {
+    id: `participle-${verb.infinitive}-${style}`,
+    tense: "participle",
+    question: "participle",
+    style,
+    infinitive: verb.infinitive,
+    subject: "",
+    prompt: `Past participle of ${verb.infinitive}`,
+    preferred: verb.participle,
+    accepted,
+    english: englishParticiple(verb.infinitive),
+    note:
+      verb.auxiliary === "être" && verb.agreement
+        ? `The dictionary form is ${verb.agreement.m}. In the passé composé it agrees: ${verb.agreement.m}, ${verb.agreement.f}, ${verb.agreement.mp}, ${verb.agreement.fp}.`
+        : undefined,
+  };
+  if (style === "ending") {
+    card.stem = stem;
+    card.ending = ending;
+    card.endingOptions = endingDistractors(ending, ["é", "i", "u", "is", "it", "ert", ending]);
+    card.prompt = `${stem}___`;
   }
-  const pairs = shuffle(PRACTICE_VERBS.flatMap((infinitive) => SIX_SUBJECTS.map((subject) => ({ infinitive, subject }))));
-  for (const pair of pairs) {
-    const verb = verbOrThrow(pair.infinitive);
-    cards.push(makeSimpleCard(verb, tense, pair.subject, styles[serial % 3], serial));
-    serial += 1;
+  if (style === "choice") {
+    card.choices = choiceDistractors(verb.participle, [
+      verb.participle,
+      verb.infinitive,
+      verb.present[0],
+      `${verb.participle}s`,
+      verb.future![0],
+    ]);
   }
-  return cards;
+  return card;
+}
+
+const STYLES: QuestionStyle[] = ["type", "ending", "choice"];
+
+export function testItemsForVerb(infinitive: string, question: TestQuestion): VerbCard[] {
+  const verb = verbOrThrow(infinitive);
+  if (question === "participle") {
+    return [makeParticipleCard(verb, "type")];
+  }
+  if (question === "passe-compose") {
+    return PASSE_SUBJECTS.map((subject, index) => makePasseCard(verb, subject, STYLES[index % 3], index));
+  }
+  const tense: PracticeTense = question;
+  return SIX_SUBJECTS.map((subject, index) => makeSimpleCard(verb, tense, question, subject, STYLES[index % 3], index));
+}
+
+function simpleRows(verb: VerbConjugation, tense: PracticeTense): StudyRow[] {
+  return SIX_SUBJECTS.map((subject) => ({
+    subject: subject.label,
+    form: phrase(subject.label, simpleForm(verb, tense, subject.index)),
+    english: englishSentence(verb.infinitive, tense, subject.label),
+  }));
+}
+
+function passeRows(verb: VerbConjugation): StudyRow[] {
+  if (verb.auxiliary !== "être" || !verb.agreement) {
+    return SIX_SUBJECTS.map((subject) => ({
+      subject: subject.label,
+      form: `${phrase(subject.label, AVOIR[subject.index])} ${verb.participle}`,
+      english: englishSentence(verb.infinitive, "passe-compose", subject.label),
+    }));
+  }
+  const { m, f, mp, fp } = verb.agreement;
+  return [
+    { subject: "je", form: `je suis ${m} / ${f}`, english: englishSentence(verb.infinitive, "passe-compose", "je") },
+    { subject: "tu", form: `tu es ${m} / ${f}`, english: englishSentence(verb.infinitive, "passe-compose", "tu") },
+    { subject: "il", form: `il est ${m}`, english: englishSentence(verb.infinitive, "passe-compose", "il") },
+    { subject: "elle", form: `elle est ${f}`, english: englishSentence(verb.infinitive, "passe-compose", "elle") },
+    { subject: "on", form: `on est ${m}`, english: englishSentence(verb.infinitive, "passe-compose", "on") },
+    { subject: "nous", form: `nous sommes ${mp} / ${fp}`, english: englishSentence(verb.infinitive, "passe-compose", "nous") },
+    { subject: "vous", form: `vous êtes ${m} / ${f} / ${mp} / ${fp}`, english: englishSentence(verb.infinitive, "passe-compose", "vous") },
+    { subject: "ils", form: `ils sont ${mp}`, english: englishSentence(verb.infinitive, "passe-compose", "ils") },
+    { subject: "elles", form: `elles sont ${fp}`, english: englishSentence(verb.infinitive, "passe-compose", "elles") },
+  ];
+}
+
+export function studySheet(infinitive: string): StudySheet {
+  const verb = verbOrThrow(infinitive);
+  return {
+    infinitive,
+    english: englishFor(infinitive),
+    group: verbGroup(infinitive),
+    present: simpleRows(verb, "present"),
+    imparfait: simpleRows(verb, "imparfait"),
+    future: simpleRows(verb, "future"),
+    participle: verb.participle,
+    participleEnglish: englishParticiple(verb.infinitive),
+    agreement:
+      verb.auxiliary === "être" && verb.agreement
+        ? `${verb.agreement.m}, ${verb.agreement.f}, ${verb.agreement.mp}, ${verb.agreement.fp}`
+        : undefined,
+    passeCompose: passeRows(verb),
+    auxiliary: verb.auxiliary,
+  };
 }
 
 export function normalizeAnswer(value: string): string {

@@ -98,6 +98,21 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 .feedback.ok { color: var(--ok); }
 .feedback.close { color: var(--warn); }
 .feedback.bad { color: var(--burgundy); }
+.verb-pick {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 8px; margin-top: 18px;
+}
+.study-forms { display: grid; gap: 6px; margin-top: 8px; }
+.study-form-row {
+  display: grid; grid-template-columns: 7.5rem 1fr; gap: 10px;
+  padding: 4px 0; border-bottom: 1px solid var(--line);
+}
+.study-form-row .english-reveal { grid-column: 1 / -1; }
+.english-reveal { margin: 8px 0; }
+.english-pop {
+  margin: 8px 0 0; padding: 10px 12px;
+  background: #fff4d8; border: 1px solid #ead7a4; border-radius: 10px;
+}
 
 .book { max-width: 42rem; }
 .contents-block { margin: 0 0 28px; }
