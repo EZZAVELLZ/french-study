@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   checkTypedAnswer,
   isRegularVerb,
@@ -28,11 +28,16 @@ const TEST_QUESTIONS: { id: TestQuestion; label: string }[] = [
 ];
 
 const VERB_GROUPS = [
+  { id: "irregular", label: "Irregular", group: "Irregular" },
   { id: "regular-er", label: "Regular -er", group: "Regular -er" },
   { id: "regular-ir", label: "Regular -ir", group: "Regular -ir" },
   { id: "regular-re", label: "Regular -re", group: "Regular -re" },
-  { id: "irregular", label: "Irregular", group: "Irregular" },
 ] as const;
+
+type VerbsHistory = {
+  verbsView: "verb" | "regular";
+  verb?: string;
+};
 
 const STUDY_JUMPS = [
   { id: "present", label: "Present" },
@@ -180,8 +185,82 @@ export function VerbPractice() {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [shown, setShown] = useState("");
   const [finished, setFinished] = useState(false);
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
+  const listScrollY = useRef(0);
+  const restoreListScroll = useRef(false);
+  const pendingGroupJump = useRef<string | null>(null);
+  const verbRef = useRef(verb);
+  const modeRef = useRef(mode);
+  const returnToListRef = useRef<() => void>(() => {});
+  verbRef.current = verb;
+  modeRef.current = mode;
 
   const sheet = useMemo(() => (verb ? studySheet(verb) : null), [verb]);
+
+  function rememberListScroll() {
+    if (verbRef.current || modeRef.current === "regular") return;
+    listScrollY.current = window.scrollY;
+  }
+
+  function pushPracticeState(state: VerbsHistory) {
+    rememberListScroll();
+    const current = window.history.state as VerbsHistory | null;
+    if (current?.verbsView === "verb" || current?.verbsView === "regular") {
+      window.history.replaceState(state, "", window.location.href);
+      return;
+    }
+    window.history.pushState(state, "", window.location.href);
+  }
+
+  function returnToList() {
+    setVerb(null);
+    setMode("card");
+    setFinished(false);
+    setItems([]);
+    setItemIndex(0);
+    resetAnswer();
+    restoreListScroll.current = true;
+  }
+  returnToListRef.current = returnToList;
+
+  useEffect(() => {
+    function onPopState(event: PopStateEvent) {
+      const state = event.state as VerbsHistory | null;
+      if (state?.verbsView === "verb" && state.verb) {
+        setVerb(state.verb);
+        setMode("card");
+        setFinished(false);
+        resetAnswer();
+        return;
+      }
+      if (state?.verbsView === "regular") {
+        setVerb(null);
+        setMode("regular");
+        setItems(regularStructureDeck());
+        setItemIndex(0);
+        setFinished(false);
+        resetAnswer();
+        return;
+      }
+      if (verbRef.current || modeRef.current === "regular") returnToListRef.current();
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (pendingGroupJump.current) {
+      const id = pendingGroupJump.current;
+      pendingGroupJump.current = null;
+      document.getElementById(id)?.scrollIntoView();
+    }
+    if (!restoreListScroll.current || verb || mode === "regular") return;
+    restoreListScroll.current = false;
+    const top = listScrollY.current;
+    window.scrollTo(0, top);
+    requestAnimationFrame(() => window.scrollTo(0, top));
+  }, [verb, mode, openGroups]);
+
   const card = items[itemIndex];
   const question = mode === "imparfait" ? "imparfait" : mode === "regular" ? card?.question : TEST_QUESTIONS[questionIndex]?.id;
 
@@ -196,19 +275,38 @@ export function VerbPractice() {
   }
 
   function backToVerbs() {
-    setVerb(null);
-    setMode("card");
-    setFinished(false);
-    setItems([]);
-    setItemIndex(0);
-    resetAnswer();
+    const current = window.history.state as VerbsHistory | null;
+    if (current?.verbsView === "verb" || current?.verbsView === "regular") {
+      window.history.back();
+      return;
+    }
+    returnToList();
   }
 
   function openVerb(next: string) {
+    pushPracticeState({ verbsView: "verb", verb: next });
     setVerb(next);
     setMode("card");
     setFinished(false);
     resetAnswer();
+  }
+
+  function setGroupOpen(id: string, open: boolean) {
+    setOpenGroups((current) => {
+      const has = current.includes(id);
+      if (has === open) return current;
+      return open ? [...current, id] : current.filter((item) => item !== id);
+    });
+  }
+
+  function jumpToGroup(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    event.preventDefault();
+    if (openGroups.includes(id)) {
+      document.getElementById(id)?.scrollIntoView();
+      return;
+    }
+    pendingGroupJump.current = id;
+    setGroupOpen(id, true);
   }
 
   function openStudy() {
@@ -233,6 +331,7 @@ export function VerbPractice() {
   }
 
   function startRegular() {
+    pushPracticeState({ verbsView: "regular" });
     setVerb(null);
     setMode("regular");
     setItems(regularStructureDeck());
@@ -500,7 +599,7 @@ export function VerbPractice() {
         </p>
         <nav className="verb-group-nav" aria-label="Verb groups">
           {VERB_GROUPS.map((item) => (
-            <a key={item.id} href={`#${item.id}`}>
+            <a key={item.id} href={`#${item.id}`} onClick={(event) => jumpToGroup(event, item.id)}>
               {item.label}
             </a>
           ))}
@@ -508,16 +607,24 @@ export function VerbPractice() {
         {VERB_GROUPS.map((item) => {
           const verbs = verbsInGroup(item.group);
           return (
-            <section key={item.id} id={item.id} className="verb-group">
-              <h2>{item.label}</h2>
-              <div className="verb-pick">
-                {verbs.map((name) => (
-                  <button key={name} className="word-btn" type="button" onClick={() => openVerb(name)}>
-                    {name}
-                  </button>
-                ))}
+            <details
+              key={item.id}
+              id={item.id}
+              className="fold verb-group"
+              open={openGroups.includes(item.id)}
+              onToggle={(event) => setGroupOpen(item.id, event.currentTarget.open)}
+            >
+              <summary>{item.label}</summary>
+              <div className="fold-body">
+                <div className="verb-pick">
+                  {verbs.map((name) => (
+                    <button key={name} className="word-btn" type="button" onClick={() => openVerb(name)}>
+                      {name}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </section>
+            </details>
           );
         })}
       </main>

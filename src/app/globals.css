@@ -110,8 +110,8 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
   position: sticky; top: 0; background: var(--paper); padding: 8px 0; z-index: 2;
 }
 .verb-group-nav a, .study-jump a { color: var(--navy); text-decoration: underline; }
-.verb-group { margin: 0 0 22px; scroll-margin-top: 12px; }
-.verb-group h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.verb-group { margin: 0 0 10px; scroll-margin-top: 48px; }
+.verb-group .verb-pick { margin-top: 4px; }
 .study-section { scroll-margin-top: 12px; }
 .tense-name {
   position: relative; cursor: help; border-bottom: 1px dotted currentColor;
