@@ -35,8 +35,115 @@ const VERB_GROUPS = [
 ] as const;
 
 type VerbsHistory = {
-  verbsView: "verb" | "regular";
+  verbsView: "verb" | "regular" | "rules";
   verb?: string;
+  family?: RuleFamily;
+};
+
+type RuleFamily = "regular-er" | "regular-ir" | "regular-re";
+
+type RulePart = { text: string; kind: "stem" | "ending" | "plain" };
+
+type RuleRow = { subject: string; parts: RulePart[] };
+
+const RULE_SUBJECTS = ["je", "tu", "il/elle/on", "nous", "vous", "ils/elles"] as const;
+const RULE_AVOIR = ["ai", "as", "a", "avons", "avez", "ont"] as const;
+const RULE_ALLER = ["vais", "vas", "va", "allons", "allez", "vont"] as const;
+
+function rulePhrase(subject: string, rest: string): string {
+  if (subject === "je" && /^[aeiouhâàéèêëîïôùû]/i.test(rest)) return `j'${rest}`;
+  if (subject === "il/elle/on") return `il ${rest}`;
+  if (subject === "ils/elles") return `ils ${rest}`;
+  return `${subject} ${rest}`;
+}
+
+function splitRuleForm(subject: string, stem: string, ending: string): RuleRow {
+  const form = `${stem}${ending}`;
+  const phrase = rulePhrase(subject, form);
+  const prefix = phrase.slice(0, phrase.length - form.length);
+  return {
+    subject,
+    parts: [
+      { text: prefix, kind: "plain" },
+      { text: stem, kind: "stem" },
+      { text: ending, kind: "ending" },
+    ],
+  };
+}
+
+function splitCompound(subject: string, helper: string, stem: string, ending: string): RuleRow {
+  const rest = `${helper} ${stem}${ending}`;
+  const phrase = rulePhrase(subject, rest);
+  const prefix = phrase.slice(0, phrase.length - rest.length);
+  return {
+    subject,
+    parts: [
+      { text: prefix, kind: "plain" },
+      { text: helper, kind: "ending" },
+      { text: " ", kind: "plain" },
+      { text: stem, kind: "stem" },
+      { text: ending, kind: "ending" },
+    ],
+  };
+}
+
+function ruleRows(stem: string, endings: readonly string[]): RuleRow[] {
+  return RULE_SUBJECTS.map((subject, index) => splitRuleForm(subject, stem, endings[index]));
+}
+
+const RULE_PAGES: Record<
+  RuleFamily,
+  {
+    label: string;
+    family: string;
+    model: string;
+    intro: string;
+    spellingNote?: string;
+    present: RuleRow[];
+    participle: RuleRow[];
+    passe: RuleRow[];
+    proche: RuleRow[];
+    simple: RuleRow[];
+    imparfait: RuleRow[];
+  }
+> = {
+  "regular-er": {
+    label: "-er rules",
+    family: "Regular -er",
+    model: "parler",
+    intro: "Model: parler. Drop -er to get the stem parl. The passé composé uses avoir. The past participle does not change with the pronoun.",
+    spellingNote: "Spelling-change verbs such as manger and commencer still follow the -er family.",
+    present: ruleRows("parl", ["e", "es", "e", "ons", "ez", "ent"]),
+    participle: ruleRows("parl", ["é", "é", "é", "é", "é", "é"]),
+    passe: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_AVOIR[index], "parl", "é")),
+    proche: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_ALLER[index], "parl", "er")),
+    simple: ruleRows("parler", ["ai", "as", "a", "ons", "ez", "ont"]),
+    imparfait: ruleRows("parl", ["ais", "ais", "ait", "ions", "iez", "aient"]),
+  },
+  "regular-ir": {
+    label: "-ir rules",
+    family: "Regular -ir",
+    model: "finir",
+    intro: "Model: finir. Drop -ir to get the stem fin. In the present plural and in the imparfait, the stem adds iss. The passé composé uses avoir. The past participle does not change with the pronoun.",
+    present: ruleRows("fin", ["is", "is", "it", "issons", "issez", "issent"]),
+    participle: ruleRows("fin", ["i", "i", "i", "i", "i", "i"]),
+    passe: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_AVOIR[index], "fin", "i")),
+    proche: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_ALLER[index], "fin", "ir")),
+    simple: ruleRows("finir", ["ai", "as", "a", "ons", "ez", "ont"]),
+    imparfait: ruleRows("finiss", ["ais", "ais", "ait", "ions", "iez", "aient"]),
+  },
+  "regular-re": {
+    label: "-re rules",
+    family: "Regular -re",
+    model: "vendre",
+    intro: "Model: vendre. Drop -re to get the stem vend. With il/elle/on in the present, there is no extra ending. The futur simple drops the final e, so the stem is vendr. The passé composé uses avoir. The past participle does not change with the pronoun.",
+    present: ruleRows("vend", ["s", "s", "", "ons", "ez", "ent"]),
+    participle: ruleRows("vend", ["u", "u", "u", "u", "u", "u"]),
+    passe: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_AVOIR[index], "vend", "u")),
+    proche: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_ALLER[index], "vend", "re")),
+    simple: ruleRows("vendr", ["ai", "as", "a", "ons", "ez", "ont"]),
+    imparfait: ruleRows("vend", ["ais", "ais", "ait", "ions", "iez", "aient"]),
+  },
 };
 
 const STUDY_JUMPS = [
@@ -136,6 +243,25 @@ function EnglishReveal({ text, id }: { text: string; id: string }) {
   );
 }
 
+function RuleTable({ rows }: { rows: RuleRow[] }) {
+  return (
+    <div className="study-forms">
+      {rows.map((row) => (
+        <div key={row.subject} className="study-form-row">
+          <span>{row.subject}</span>
+          <strong>
+            {row.parts.map((part, index) => (
+              <span key={`${row.subject}-${index}`} className={part.kind === "plain" ? undefined : `rule-${part.kind}`}>
+                {part.text}
+              </span>
+            ))}
+          </strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function FormTable({ rows }: { rows: StudyRow[] }) {
   return (
     <div className="study-forms">
@@ -173,7 +299,8 @@ function BackLinks({
 
 export function VerbPractice() {
   const [verb, setVerb] = useState<string | null>(null);
-  const [mode, setMode] = useState<"card" | "study" | "test" | "imparfait" | "regular">("card");
+  const [mode, setMode] = useState<"card" | "study" | "test" | "imparfait" | "regular" | "rules">("card");
+  const [ruleFamily, setRuleFamily] = useState<RuleFamily | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [items, setItems] = useState<VerbCard[]>([]);
   const [itemIndex, setItemIndex] = useState(0);
@@ -198,14 +325,14 @@ export function VerbPractice() {
   const sheet = useMemo(() => (verb ? studySheet(verb) : null), [verb]);
 
   function rememberListScroll() {
-    if (verbRef.current || modeRef.current === "regular") return;
+    if (verbRef.current || modeRef.current === "regular" || modeRef.current === "rules") return;
     listScrollY.current = window.scrollY;
   }
 
   function pushPracticeState(state: VerbsHistory) {
     rememberListScroll();
     const current = window.history.state as VerbsHistory | null;
-    if (current?.verbsView === "verb" || current?.verbsView === "regular") {
+    if (current?.verbsView === "verb" || current?.verbsView === "regular" || current?.verbsView === "rules") {
       window.history.replaceState(state, "", window.location.href);
       return;
     }
@@ -215,6 +342,7 @@ export function VerbPractice() {
   function returnToList() {
     setVerb(null);
     setMode("card");
+    setRuleFamily(null);
     setFinished(false);
     setItems([]);
     setItemIndex(0);
@@ -236,13 +364,22 @@ export function VerbPractice() {
       if (state?.verbsView === "regular") {
         setVerb(null);
         setMode("regular");
+        setRuleFamily(null);
         setItems(regularStructureDeck());
         setItemIndex(0);
         setFinished(false);
         resetAnswer();
         return;
       }
-      if (verbRef.current || modeRef.current === "regular") returnToListRef.current();
+      if (state?.verbsView === "rules" && state.family) {
+        setVerb(null);
+        setMode("rules");
+        setRuleFamily(state.family);
+        setFinished(false);
+        resetAnswer();
+        return;
+      }
+      if (verbRef.current || modeRef.current === "regular" || modeRef.current === "rules") returnToListRef.current();
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -254,7 +391,7 @@ export function VerbPractice() {
       pendingGroupJump.current = null;
       document.getElementById(id)?.scrollIntoView();
     }
-    if (!restoreListScroll.current || verb || mode === "regular") return;
+    if (!restoreListScroll.current || verb || mode === "regular" || mode === "rules") return;
     restoreListScroll.current = false;
     const top = listScrollY.current;
     window.scrollTo(0, top);
@@ -276,7 +413,7 @@ export function VerbPractice() {
 
   function backToVerbs() {
     const current = window.history.state as VerbsHistory | null;
-    if (current?.verbsView === "verb" || current?.verbsView === "regular") {
+    if (current?.verbsView === "verb" || current?.verbsView === "regular" || current?.verbsView === "rules") {
       window.history.back();
       return;
     }
@@ -287,6 +424,7 @@ export function VerbPractice() {
     pushPracticeState({ verbsView: "verb", verb: next });
     setVerb(next);
     setMode("card");
+    setRuleFamily(null);
     setFinished(false);
     resetAnswer();
   }
@@ -330,10 +468,21 @@ export function VerbPractice() {
     resetAnswer();
   }
 
+  function openRules(family: RuleFamily) {
+    pushPracticeState({ verbsView: "rules", family });
+    setVerb(null);
+    setMode("rules");
+    setRuleFamily(family);
+    setFinished(false);
+    resetAnswer();
+    window.scrollTo(0, 0);
+  }
+
   function startRegular() {
     pushPracticeState({ verbsView: "regular" });
     setVerb(null);
     setMode("regular");
+    setRuleFamily(null);
     setItems(regularStructureDeck());
     setItemIndex(0);
     setFinished(false);
@@ -571,6 +720,42 @@ export function VerbPractice() {
     );
   }
 
+  if (mode === "rules" && ruleFamily) {
+    const page = RULE_PAGES[ruleFamily];
+    const sections = [
+      { id: "present", label: "Present", rows: page.present },
+      { id: "past-participle", label: "Past participle", rows: page.participle },
+      { id: "passe-compose", label: "Passé composé", rows: page.passe },
+      { id: "futur-proche", label: "Futur proche", rows: page.proche },
+      { id: "futur-simple", label: "Futur simple", rows: page.simple },
+      { id: "imparfait", label: "Imparfait", rows: page.imparfait },
+    ];
+    return (
+      <main className="book">
+        <BackLinks onBackToVerbs={backToVerbs} />
+        <p className="kicker">{page.family}</p>
+        <h1>{page.label}</h1>
+        <p className="lede">{page.intro}</p>
+        {page.spellingNote ? <p className="muted small">{page.spellingNote}</p> : null}
+        <nav className="study-jump" aria-label="Rule sections">
+          {sections.map((section) => (
+            <a key={section.id} href={`#${section.id}`}>
+              <TenseName name={section.label} />
+            </a>
+          ))}
+        </nav>
+        {sections.map((section) => (
+          <section key={section.id} id={section.id} className="card study-section" style={{ marginBottom: 14 }}>
+            <h2>
+              <TenseName name={section.label} />
+            </h2>
+            <RuleTable rows={section.rows} />
+          </section>
+        ))}
+      </main>
+    );
+  }
+
   if (!verb) {
     const regularCount = PRACTICE_VERBS.filter((item) => isRegularVerb(item)).length;
     return (
@@ -617,6 +802,11 @@ export function VerbPractice() {
               <summary>{item.label}</summary>
               <div className="fold-body">
                 <div className="verb-pick">
+                  {item.id === "regular-er" || item.id === "regular-ir" || item.id === "regular-re" ? (
+                    <button className="word-btn rules-btn" type="button" onClick={() => openRules(item.id)}>
+                      {RULE_PAGES[item.id].label}
+                    </button>
+                  ) : null}
                   {verbs.map((name) => (
                     <button key={name} className="word-btn" type="button" onClick={() => openVerb(name)}>
                       {name}

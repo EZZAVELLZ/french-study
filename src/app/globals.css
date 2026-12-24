@@ -112,6 +112,9 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 .verb-group-nav a, .study-jump a { color: var(--navy); text-decoration: underline; }
 .verb-group { margin: 0 0 10px; scroll-margin-top: 48px; }
 .verb-group .verb-pick { margin-top: 4px; }
+.word-btn.rules-btn { border-color: var(--burgundy); color: var(--burgundy); font-weight: 600; }
+.rule-stem { font-weight: 500; }
+.rule-ending { color: var(--burgundy); }
 .study-section { scroll-margin-top: 12px; }
 .tense-name {
   position: relative; cursor: help; border-bottom: 1px dotted currentColor;
