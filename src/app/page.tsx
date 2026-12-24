@@ -63,6 +63,15 @@ export default function HomePage() {
             </Link>
           </li>
           <li>
+            <Link href="/verbs" className="contents-row">
+              <span className="contents-num">V</span>
+              <span>
+                <strong>Verbs</strong>
+                <span className="muted">Conjugation practice for one tense at a time</span>
+              </span>
+            </Link>
+          </li>
+          <li>
             <Link href="/quiz" className="contents-row">
               <span className="contents-num">Q</span>
               <span>

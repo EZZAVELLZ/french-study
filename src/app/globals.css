@@ -89,6 +89,15 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 }
 .choice.correct { border-color: var(--ok); background: #e8f5ee; }
 .choice.wrong { border-color: var(--burgundy); background: #fbecea; }
+.verb-input {
+  display: block; width: 100%; margin-top: 8px; padding: 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: white;
+}
+.btn.ghost.picked { border-color: var(--burgundy); background: #fbecea; }
+.feedback { margin: 14px 0 0; }
+.feedback.ok { color: var(--ok); }
+.feedback.close { color: var(--warn); }
+.feedback.bad { color: var(--burgundy); }
 
 .book { max-width: 42rem; }
 .contents-block { margin: 0 0 28px; }
@@ -155,8 +164,8 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 .bottom {
   position: fixed; left: 0; right: 0; bottom: 0; background: #fffdf8ee;
   border-top: 1px solid var(--line); display: none;
-  grid-template-columns: repeat(6, 1fr); gap: 0;
-  padding: 4px 6px 8px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.78rem;
+  grid-template-columns: repeat(7, 1fr); gap: 0;
+  padding: 4px 4px 8px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.68rem;
 }
 .bottom a { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 720px) {
