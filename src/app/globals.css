@@ -251,3 +251,27 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
   font-size: 0.82rem; font-weight: 700; color: var(--navy);
 }
 .vocab-table .word-btn { overflow-wrap: anywhere; }
+
+.song-vocab-item { min-width: 0; }
+.song-vocab-item > .word-btn { width: 100%; height: 100%; }
+.song-vocab-item.expanded { grid-column: 1 / -1; }
+.song-vocab-item.expanded > .word-btn { height: auto; }
+.song-entry { overflow-wrap: anywhere; }
+.song-example { margin: 12px 0; }
+.song-example-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.song-course .song-example .french, .song-course .song-practice .french { font-size: 1.15rem; }
+.song-course { overflow-wrap: anywhere; }
+.song-table-wrap { overflow-x: auto; max-width: 100%; margin: 12px 0; }
+.song-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.song-table th, .song-table td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; overflow-wrap: normal; }
+.song-practice { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.song-practice > p { margin: 0 0 8px; }
+.song-quiz { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 0 0 14px; min-width: 0; }
+.song-quiz legend { font-weight: 600; padding: 0 4px; }
+.song-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.song-options .btn { max-width: 100%; white-space: normal; text-align: left; }
+.song-options .song-correct { background: #e3f3e5; border-color: #287a38; color: #174d22; }
+.song-options .song-wrong { background: #fbecea; border-color: #b33a32; color: #8b211b; }
+@media (max-width: 720px) {
+  .song-course .paradigm-row { grid-template-columns: minmax(0, 5.8rem) minmax(0, 1fr); }
+}

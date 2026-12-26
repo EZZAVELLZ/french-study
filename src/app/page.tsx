@@ -16,6 +16,21 @@ export default function HomePage() {
       </div>
 
       <section className="contents-block">
+        <h2>Dedicated courses</h2>
+        <ol className="contents-list">
+          <li>
+            <Link href="/alors-on-danse" className="contents-row">
+              <span className="contents-num">S</span>
+              <span>
+                <strong>Stromae: Alors on danse (A2–B1)</strong>
+                <span className="muted">Vocabulary, slang, expressions, grammar, verb conjugations and practice</span>
+              </span>
+            </Link>
+          </li>
+        </ol>
+      </section>
+
+      <section className="contents-block">
         <h2>Weeks</h2>
         <ol className="contents-list">
           {Array.from({ length: TARGETS.weeks }, (_, i) => i + 1).map((week) => {
