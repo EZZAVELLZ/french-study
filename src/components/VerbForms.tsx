@@ -2,6 +2,7 @@
 
 import { conjugationFor, formsForTense, SUBJECTS, tenseLabel, tensesForWeek } from "@/data/conjugations";
 import { SpeakButton } from "./SpeakButton";
+import { FrenchText } from "./WeekFrench";
 
 export function VerbForms({ french, week }: { french: string; week: number }) {
   const verb = conjugationFor(french);
@@ -23,7 +24,7 @@ export function VerbForms({ french, week }: { french: string; week: number }) {
               {SUBJECTS.map((subject, index) => (
                 <div className="paradigm-row" key={subject}>
                   <dt>{subject}</dt>
-                  <dd>{forms[index]}</dd>
+                  <dd><FrenchText text={forms[index]} /></dd>
                 </div>
               ))}
             </dl>

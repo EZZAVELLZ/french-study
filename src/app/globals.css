@@ -225,3 +225,29 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
   .french { font-size: 1.7rem; }
   .entry-head { flex-direction: column; }
 }
+
+.irregular-verb {
+  background: #ffe8a3; color: #493000; font-weight: 700;
+  text-decoration: underline double; text-decoration-thickness: 1px;
+  text-underline-offset: 3px; border-radius: 3px; padding: 0 1px;
+}
+.irregular-label {
+  display: block; margin-top: 4px; color: #493000;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem; font-weight: 600; line-height: 1.3;
+}
+.irregular-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.irregular-legend {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 14px; margin: 0 0 24px; font-size: 0.95rem;
+}
+.irregular-legend p { margin: 4px 0; }
+.translations { margin: 8px 0; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.translation-label {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.82rem; font-weight: 700; color: var(--navy);
+}
+.vocab-table .word-btn { overflow-wrap: anywhere; }

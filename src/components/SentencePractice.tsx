@@ -5,9 +5,11 @@ import { changeLabel, type PhraseChain, type PhraseItem } from "@/data/phrases";
 import { markItem } from "@/lib/progress";
 import { Fold } from "./Fold";
 import { SpeakButton } from "./SpeakButton";
+import { EnglishTranslation, FrenchText, useWeekFrench } from "./WeekFrench";
 
 function SentenceCard({ item, index }: { item: PhraseItem; index: number }) {
   const startsInFrench = Boolean(item.startsInFrench);
+  const week = useWeekFrench();
   const [shown, setShown] = useState(false);
   const [noted, setNoted] = useState(false);
 
@@ -18,11 +20,13 @@ function SentenceCard({ item, index }: { item: PhraseItem; index: number }) {
       </div>
       {startsInFrench ? (
         <>
-          <p className="sentence-fr">{item.fr}</p>
+          <p className="sentence-fr"><FrenchText text={item.fr} /></p>
           <div className="row">
             <SpeakButton text={item.fr} label="Hear the sentence" />
           </div>
-          {shown ? <p className="muted">{item.en}</p> : null}
+          {shown ? (
+            week ? <EnglishTranslation fr={item.fr} en={item.en} /> : <p className="muted">{item.en}</p>
+          ) : null}
         </>
       ) : (
         <>
@@ -30,10 +34,11 @@ function SentenceCard({ item, index }: { item: PhraseItem; index: number }) {
           {!shown ? <p className="muted small">Try the French, then reveal it.</p> : null}
           {shown ? (
             <>
-              <p className="sentence-fr">{item.fr}</p>
+              <p className="sentence-fr"><FrenchText text={item.fr} /></p>
               <div className="row">
                 <SpeakButton text={item.fr} label="Hear the sentence" />
               </div>
+              {week ? <EnglishTranslation fr={item.fr} en={item.en} /> : null}
             </>
           ) : null}
         </>

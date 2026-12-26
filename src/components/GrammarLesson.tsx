@@ -5,6 +5,7 @@ import type { GrammarQuestion, GrammarTopic } from "@/data/types";
 import { markGrammar } from "@/lib/progress";
 import { Fold } from "./Fold";
 import { SpeakButton } from "./SpeakButton";
+import { EnglishTranslation, FrenchText, MixedFrenchText } from "./WeekFrench";
 
 function QuestionList({
   questions,
@@ -25,7 +26,7 @@ function QuestionList({
         return (
           <div key={question.prompt} className="practice-block">
             <p>
-              <strong>{question.prompt}</strong>
+              <strong>{chosen === undefined ? question.prompt : <MixedFrenchText text={question.prompt} />}</strong>
             </p>
             {question.explain ? <p className="muted">{question.explain}</p> : null}
             {question.options.map((option, optionIndex) => {
@@ -44,7 +45,7 @@ function QuestionList({
                   className={className}
                   onClick={() => onAnswer(answerIndex, optionIndex)}
                 >
-                  {option}
+                  {chosen === undefined ? option : <MixedFrenchText text={option} />}
                 </button>
               );
             })}
@@ -74,25 +75,25 @@ export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic
         {topic.level} · Week {topic.week}
       </div>
       {embedded ? null : <h1>{topic.title}</h1>}
-      <p className="lede">{topic.summary}</p>
+      <p className="lede"><MixedFrenchText text={topic.summary} /></p>
       {topic.sections.map((section) => (
         <Fold title={section.heading} key={section.heading} className="reading" open={!embedded}>
-          <p>{section.body}</p>
+          <p><MixedFrenchText text={section.body} /></p>
           {section.forms?.map((item) => (
             <div className="form-card" key={item.form}>
-              <div className="form-name">{item.form}</div>
+              <div className="form-name"><FrenchText text={item.form} /></div>
               <div className="muted">{item.meaning}</div>
               <div className="example">
-                <div>{item.fr}</div>
-                <div className="muted">{item.en}</div>
+                <div><FrenchText text={item.fr} /></div>
+                <EnglishTranslation fr={item.fr} en={item.en} />
               </div>
               <SpeakButton text={item.fr} label="Hear" />
             </div>
           ))}
           {section.examples.map((example) => (
             <div className="example" key={example.fr}>
-              <div>{example.fr}</div>
-              <div className="muted">{example.en}</div>
+              <div><FrenchText text={example.fr} /></div>
+              <EnglishTranslation fr={example.fr} en={example.en} />
               <SpeakButton text={example.fr} label="Hear" />
             </div>
           ))}
