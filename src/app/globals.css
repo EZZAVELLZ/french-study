@@ -275,3 +275,16 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 @media (max-width: 720px) {
   .song-course .paradigm-row { grid-template-columns: minmax(0, 5.8rem) minmax(0, 1fr); }
 }
+
+.quiz-length { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 20px; }
+.quiz-length select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; color: var(--ink); max-width: 100%; }
+.quiz-card { display: flex; flex-direction: column; gap: 14px; overflow-wrap: anywhere; }
+.quiz-prompt { font-size: 1.35rem; line-height: 1.5; }
+.quiz-model { font-size: 1.2rem; line-height: 1.5; margin-bottom: 10px; }
+.quiz-label { display: block; font-weight: 600; }
+.quiz-card textarea { font: inherit; resize: vertical; min-height: 8rem; box-sizing: border-box; }
+.quiz-card input { box-sizing: border-box; }
+.quiz-actions { margin-top: 14px; }
+.quiz-result { border-top: 1px solid var(--line); padding-top: 4px; }
+.quiz-result h2 { font-size: 1.1rem; margin: 16px 0 8px; }
+.quiz-vocab ul { padding-left: 1.3rem; margin: 6px 0; }

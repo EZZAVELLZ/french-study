@@ -91,7 +91,7 @@ export default function HomePage() {
               <span className="contents-num">Q</span>
               <span>
                 <strong>Quiz</strong>
-                <span className="muted">Flashcards for A1, A2, or B1</span>
+                <span className="muted">Translate sentences and short paragraphs for A1, A2, or B1</span>
               </span>
             </Link>
           </li>
