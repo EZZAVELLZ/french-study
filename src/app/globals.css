@@ -296,9 +296,6 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 .quiz-length select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; color: var(--ink); max-width: 100%; }
 .quiz-card { display: flex; flex-direction: column; gap: 14px; overflow-wrap: anywhere; }
 .question-stack { display: grid; gap: 14px; }
-.tense-dashboard { display: grid; gap: 12px; }
-.skill-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin-top: 8px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.88rem; }
-.skill-row .bar { grid-column: 1 / -1; }
 .lesson-row { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; color: inherit; }
 .tense-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 8px; }
 .tense-choices .choice { margin: 0; }

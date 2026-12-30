@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   BUILDER_LESSONS,
-  BUILDER_TENSES,
-  SKILLS,
   frenchForm,
   lessonById,
   type BuilderLesson,
@@ -13,15 +11,7 @@ import {
   type LessonStep,
 } from "@/data/tense-builder";
 import { checkTypedAnswer } from "@/data/verb-practice";
-import {
-  dueReviews,
-  markLesson,
-  readTenseProgress,
-  recordTenseAnswer,
-  skillPercent,
-  tenseMastered,
-  type TenseProgress,
-} from "@/lib/tense-progress";
+import { markLesson, recordTenseAnswer } from "@/lib/tense-progress";
 import { SpeakButton } from "./SpeakButton";
 
 const STAGE_TITLES: Record<number, string> = {
@@ -174,7 +164,7 @@ function LessonView({ lesson, onExit }: { lesson: BuilderLesson; onExit: () => v
       <main className="book">
         <p className="kicker">Tense Builder · Stage {lesson.stage}</p>
         <h1>{lesson.title}</h1>
-        <p className="lede">Assessment: {score} out of {lesson.assessment.length}. A tense is not mastered from recognising its name alone.</p>
+        <p className="lede">You answered {score} out of {lesson.assessment.length}.</p>
         <button className="btn" type="button" onClick={onExit}>Back to Tense Builder</button>
       </main>
     );
@@ -267,18 +257,15 @@ function LessonView({ lesson, onExit }: { lesson: BuilderLesson; onExit: () => v
 }
 
 export function TenseBuilder() {
-  const [progress, setProgress] = useState<TenseProgress>({ tenses: {}, lessons: {} });
   const [lessonId, setLessonId] = useState<string | null>(null);
 
   useEffect(() => {
-    setProgress(readTenseProgress());
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("lesson");
     if (requested && lessonById(requested)) setLessonId(requested);
   }, []);
 
   const lesson = lessonId ? lessonById(lessonId) : undefined;
-  const due = dueReviews(progress);
 
   if (lesson) {
     return (
@@ -286,7 +273,6 @@ export function TenseBuilder() {
         lesson={lesson}
         onExit={() => {
           setLessonId(null);
-          setProgress(readTenseProgress());
           window.history.replaceState(null, "", "/tense-builder/");
         }}
       />
@@ -307,33 +293,6 @@ export function TenseBuilder() {
         <Link href="/verbs/">Verbs</Link>
       </p>
 
-      <section className="contents-block">
-        <h2>Progress</h2>
-        <p className="muted small">
-          A tense counts as mastered only when recognition, meaning, conjugation, and sentence construction are all steady.
-          Recognising the name is not enough. Listening is tracked on its own.
-        </p>
-        {due.length ? <p className="notice">{due.length} reviews are due.</p> : <p className="muted small">No reviews are due yet.</p>}
-        <div className="tense-dashboard">
-          {BUILDER_TENSES.map((tense) => {
-            const record = progress.tenses[tense.id];
-            return (
-              <article className="card" key={tense.id}>
-                <h3>{tense.label}</h3>
-                <p className="small">{tenseMastered(progress, tense.id) ? "Mastered" : "Still building"}</p>
-                {SKILLS.map((skill) => (
-                  <div key={skill.id} className="skill-row">
-                    <span>{skill.label}</span>
-                    <span className="muted small">{skillPercent(record?.[skill.id])}%</span>
-                    <div className="bar"><span style={{ width: `${skillPercent(record?.[skill.id])}%` }} /></div>
-                  </div>
-                ))}
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
       {[1, 2, 3, 4, 5].map((stage) => (
         <section className="contents-block" key={stage}>
           <h2>{STAGE_TITLES[stage]}</h2>
@@ -351,10 +310,7 @@ export function TenseBuilder() {
                   <span className="contents-num">{index + 1}</span>
                   <span>
                     <strong>{item.title}</strong>
-                    <span className="muted">
-                      {item.blurb}
-                      {progress.lessons[item.id]?.completed ? ` · finished, ${progress.lessons[item.id].score}/5` : ""}
-                    </span>
+                    <span className="muted">{item.blurb}</span>
                   </span>
                 </button>
               </li>
