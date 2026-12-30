@@ -31,11 +31,6 @@ export type StudyTense =
 export type QuestionStyle = "type" | "ending" | "choice";
 export type TestQuestion = "present" | "participle" | "passe-compose" | "future" | "futur-proche" | "imparfait";
 
-export const FUTUR_SIMPLE_NOTE =
-  "Futur simple: I will. For example, je parlerai means I will speak.";
-export const FUTUR_PROCHE_NOTE =
-  "Futur proche: I am going to. For example, je vais parler means I am going to speak.";
-
 const IRREGULAR_VERBS = [
   "être",
   "avoir",

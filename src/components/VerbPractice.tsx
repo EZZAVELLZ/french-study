@@ -9,8 +9,6 @@ import {
   PRACTICE_VERBS,
   randomPracticeVerb,
   regularStructureDeck,
-  FUTUR_PROCHE_NOTE,
-  FUTUR_SIMPLE_NOTE,
   studySheet,
   testItemsForVerb,
   verbGroup,
@@ -231,19 +229,18 @@ function exampleFor(name: string, infinitive: string): { french: string; english
     return { french: `je vais ${infinitive}`, english: englishSentence(infinitive, "futur-proche", "je") };
   }
   if (guide.tense === "future") {
-    return { french: `je ${verb.future?.[0] ?? infinitive}`, english: englishSentence(infinitive, "future", "je") };
+    return { french: withJe(verb.future?.[0] ?? infinitive), english: englishSentence(infinitive, "future", "je") };
   }
   if (guide.tense === "imparfait") {
-    return { french: `je ${verb.imperfect[0]}`, english: englishSentence(infinitive, "imparfait", "je") };
+    return { french: withJe(verb.imperfect[0]), english: englishSentence(infinitive, "imparfait", "je") };
   }
   if (guide.tense === "passe-simple") {
     const form = passeSimpleForms(verb)[0];
-    const french = /^[aeiouàâäéèêëîïôùûüh]/i.test(form) ? `j'${form}` : `je ${form}`;
-    return { french, english: englishSentence(infinitive, "passe-simple", "je") };
+    return { french: withJe(form), english: englishSentence(infinitive, "passe-simple", "je") };
   }
   if (guide.tense === "conditionnel") {
     const form = conditionalForms(verb)[0];
-    return { french: `je ${form}`, english: englishSentence(infinitive, "conditionnel", "je") };
+    return { french: withJe(form), english: englishSentence(infinitive, "conditionnel", "je") };
   }
   if (guide.tense === "subjonctif") {
     const form = subjunctiveForms(verb)[0];
@@ -255,13 +252,14 @@ function exampleFor(name: string, infinitive: string): { french: string; english
     return { french: form, english: englishSentence(infinitive, "imperatif", "tu") };
   }
   const form = verb.present[0];
-  const french = /^[aeiouàâäéèêëîïôùûüh]/i.test(form) ? `j'${form}` : `je ${form}`;
-  return { french, english: englishSentence(infinitive, "present", "je") };
+  return { french: withJe(form), english: englishSentence(infinitive, "present", "je") };
+}
+
+function withJe(form: string): string {
+  return /^[aeiouàâäéèêëîïôùûüh]/i.test(form) ? `j'${form}` : `je ${form}`;
 }
 
 function tenseExplanation(name: string, infinitive: string): string {
-  if (name === "Futur simple") return FUTUR_SIMPLE_NOTE;
-  if (name === "Futur proche") return FUTUR_PROCHE_NOTE;
   const guide = TENSE_GUIDE[name];
   if (!guide) return name;
   const example = exampleFor(name, infinitive);
@@ -844,14 +842,17 @@ export function VerbPractice() {
     const page = RULE_PAGES[ruleFamily];
     const extra = extraRuleSections(page.model);
     const sections = [
-      { id: "present", label: "Present", rows: page.present },
-      { id: "past-participle", label: "Past participle", rows: page.participle },
-      { id: "passe-compose", label: "Passé composé", rows: page.passe },
-      { id: "imparfait", label: "Imparfait", rows: page.imparfait },
-      ...extra.past,
-      { id: "futur-proche", label: "Futur proche", rows: page.proche },
-      { id: "futur-simple", label: "Futur simple", rows: page.simple },
-      ...extra.later,
+      { id: "present", label: "Present", group: "Present", rows: page.present },
+      { id: "past-participle", label: "Past participle", group: "Past", rows: page.participle },
+      { id: "passe-compose", label: "Passé composé", group: "Past", rows: page.passe },
+      { id: "imparfait", label: "Imparfait", group: "Past", rows: page.imparfait },
+      ...extra.past.map((section) => ({ ...section, group: "Past" })),
+      { id: "futur-proche", label: "Futur proche", group: "Future", rows: page.proche },
+      { id: "futur-simple", label: "Futur simple", group: "Future", rows: page.simple },
+      ...extra.later.map((section) => ({
+        ...section,
+        group: section.id === "futur-anterieur" ? "Future" : "Other moods",
+      })),
     ];
     return (
       <main className="book">
@@ -867,12 +868,17 @@ export function VerbPractice() {
             </a>
           ))}
         </nav>
-        {sections.map((section) => (
-          <section key={section.id} id={section.id} className="card study-section" style={{ marginBottom: 14 }}>
-            <h2>{section.label}</h2>
-            <p className="tense-explain">{tenseExplanation(section.label, page.model)}</p>
-            <RuleTable rows={section.rows} />
-          </section>
+        {sections.map((section, index) => (
+          <div key={section.id}>
+            {index === 0 || sections[index - 1].group !== section.group ? (
+              <p className="tense-group">{section.group}</p>
+            ) : null}
+            <section id={section.id} className="card study-section" style={{ marginBottom: 14 }}>
+              <h2>{section.label}</h2>
+              <p className="tense-explain">{tenseExplanation(section.label, page.model)}</p>
+              <RuleTable rows={section.rows} />
+            </section>
+          </div>
         ))}
       </main>
     );
