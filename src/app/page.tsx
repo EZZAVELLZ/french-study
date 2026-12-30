@@ -88,6 +88,24 @@ export default function HomePage() {
             </Link>
           </li>
           <li>
+            <Link href="/tense-builder" className="contents-row">
+              <span className="contents-num">T</span>
+              <span>
+                <strong>Tense Builder</strong>
+                <span className="muted">Short lessons that build each tense from a sentence you already know</span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/tense-recognition" className="contents-row">
+              <span className="contents-num">T</span>
+              <span>
+                <strong>Tense recognition</strong>
+                <span className="muted">Name the tense. Five questions stay on the screen</span>
+              </span>
+            </Link>
+          </li>
+          <li>
             <Link href="/quiz" className="contents-row">
               <span className="contents-num">Q</span>
               <span>

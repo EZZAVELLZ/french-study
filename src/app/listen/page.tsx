@@ -7,7 +7,7 @@ export default function ListenPage() {
     <main>
       <h1>Daily listening</h1>
       <p className="lede">
-        Each day: six sentences from that week. Play the audio, choose the meaning, then check the French.
+        Each day: six sentences from that week. All six questions stay on the screen. Play the audio, choose the meaning, then check the French.
       </p>
       {Array.from({ length: LOADED_WEEKS }, (_, i) => i + 1).map((week) => (
         <section className="card" key={week} style={{ marginBottom: 12 }}>
