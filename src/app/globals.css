@@ -311,3 +311,35 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
   .phrase-en, .phrase-fr { font-size: 0.98rem; }
   .phrase-row { gap: 6px 10px; }
 }
+
+.mode-switch a { color: var(--navy); }
+.mode-switch a.on { color: var(--burgundy); font-weight: 700; }
+.mode-switch {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px;
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.95rem;
+}
+.mode-switch a {
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: var(--card);
+}
+.mode-switch a.on { border-color: var(--burgundy); background: #fbecea; }
+.noble-book { max-width: 52rem; }
+.noble-section { margin: 0 0 36px; scroll-margin-top: 16px; }
+.noble-section h2 { color: #1d4f91; font-size: 1.45rem; margin: 0 0 10px; }
+.noble-table { display: grid; gap: 12px; }
+.noble-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 8px 18px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.noble-fr { color: #1c2430; line-height: 1.4; }
+.noble-pron { font-family: ui-sans-serif, system-ui, sans-serif; color: #3d4d60; font-size: 0.92em; }
+.noble-en { color: #1d4f91; font-weight: 700; line-height: 1.35; }
+.noble-note { color: #5b7ea6; font-style: italic; font-weight: 500; }
+.noble-translations, .noble-practice-row .btn { grid-column: 1 / -1; }
+@media (max-width: 720px) {
+  .noble-section h2 { font-size: 1.15rem; }
+  .noble-fr, .noble-en { font-size: 0.95rem; }
+  .noble-row { gap: 6px 10px; }
+}

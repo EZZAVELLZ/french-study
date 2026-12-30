@@ -7,9 +7,9 @@ export default function HomePage() {
       <p className="kicker">Ezra&apos;s French</p>
       <h1>Contents</h1>
       <p className="lede">
-        Open a week and choose one of its seven days: three learning days, a review, two more learning days, and a final
-        review. Each day has its words, sentences and grammar. Every word is shown with its pronunciation, English and
-        example sentence.
+        Open a week and read it as one chapter: the new words, the sentences, then that week&apos;s grammar. Paul Noble
+        mode sets the same week out as a book page. Every word is shown with its pronunciation, English and example
+        sentence.
       </p>
       <div className="notice" style={{ marginBottom: 22 }}>
         {catalogSummary.loadedItems} items are written across {LOADED_WEEKS} weeks, out of the {TARGETS.total}-item and{" "}
@@ -46,7 +46,7 @@ export default function HomePage() {
                     <span>
                       <strong>{weekTitle(week)}</strong>
                       <span className="muted">
-                        7 days · {count} words
+                        {count} words
                         {grammar.length ? ` · ${grammar.map((topic) => topic.title).join(" · ")}` : ""}
                       </span>
                     </span>
