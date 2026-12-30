@@ -63,12 +63,13 @@ function SentenceCard({ item, index }: { item: PhraseItem; index: number }) {
   );
 }
 
-export function SentencePractice({ chains }: { chains: PhraseChain[] }) {
+export function SentencePractice({ chains, review = false }: { chains: PhraseChain[]; review?: boolean }) {
   return (
     <div>
       <p className="lede">
-        Sentence practice is the core of the week. Most prompts are in English: try the French, then reveal it. A few
-        phrases start in French, so you can read them before you change one thing.
+        {review
+          ? "These are the sentences from the learning days just before this review. Most prompts are in English: try the French, then reveal it."
+          : "Most prompts are in English: try the French, then reveal it. A few phrases start in French, so you can read them before you change one thing."}
       </p>
       {chains.map((chain) => (
         <Fold title={chain.title} key={chain.id}>

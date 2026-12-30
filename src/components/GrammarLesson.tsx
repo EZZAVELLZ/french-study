@@ -56,13 +56,27 @@ function QuestionList({
   );
 }
 
-export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic; embedded?: boolean }) {
+export function GrammarLesson({
+  topic,
+  embedded = false,
+  sections,
+  practice = true,
+  parts = true,
+}: {
+  topic: GrammarTopic;
+  embedded?: boolean;
+  sections?: number[];
+  practice?: boolean;
+  parts?: boolean;
+}) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [saved, setSaved] = useState(false);
-  const partQuestions = topic.partQuestions ?? [];
-  const allQuestions = [...topic.questions, ...partQuestions];
+  const partQuestions = parts ? (topic.partQuestions ?? []) : [];
+  const shownSections = sections ? topic.sections.filter((_, index) => sections.includes(index)) : topic.sections;
+  const shownQuestions = practice ? topic.questions : [];
+  const allQuestions = [...shownQuestions, ...partQuestions];
   const score = allQuestions.reduce((sum, question, index) => sum + (answers[index] === question.answer ? 1 : 0), 0);
-  const complete = Object.keys(answers).length === allQuestions.length;
+  const complete = allQuestions.length > 0 && Object.keys(answers).length === allQuestions.length;
 
   function save() {
     markGrammar(topic.id, score);
@@ -76,7 +90,7 @@ export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic
       </div>
       {embedded ? null : <h1>{topic.title}</h1>}
       <p className="lede"><MixedFrenchText text={topic.summary} /></p>
-      {topic.sections.map((section) => (
+      {shownSections.map((section) => (
         <Fold title={section.heading} key={section.heading} className="reading" open={!embedded}>
           <p><MixedFrenchText text={section.body} /></p>
           {section.forms?.map((item) => (
@@ -99,10 +113,12 @@ export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic
           ))}
         </Fold>
       ))}
-      <Fold title="Practice" open={!embedded}>
-        <p className="muted">Answer on this page. The explanation stays above.</p>
-        <QuestionList questions={topic.questions} answers={answers} onAnswer={(index, option) => setAnswers((current) => ({ ...current, [index]: option }))} offset={0} />
-      </Fold>
+      {shownQuestions.length ? (
+        <Fold title="Practice" open={!embedded}>
+          <p className="muted">Answer on this page. The explanation stays above.</p>
+          <QuestionList questions={shownQuestions} answers={answers} onAnswer={(index, option) => setAnswers((current) => ({ ...current, [index]: option }))} offset={0} />
+        </Fold>
+      ) : null}
       {partQuestions.length ? (
         <Fold title="Find the parts" open={!embedded}>
           <p className="muted">
@@ -112,7 +128,7 @@ export function GrammarLesson({ topic, embedded = false }: { topic: GrammarTopic
             questions={partQuestions}
             answers={answers}
             onAnswer={(index, option) => setAnswers((current) => ({ ...current, [index]: option }))}
-            offset={topic.questions.length}
+            offset={shownQuestions.length}
           />
         </Fold>
       ) : null}

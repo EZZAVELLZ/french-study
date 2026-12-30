@@ -288,3 +288,26 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
 .quiz-result { border-top: 1px solid var(--line); padding-top: 4px; }
 .quiz-result h2 { font-size: 1.1rem; margin: 16px 0 8px; }
 .quiz-vocab ul { padding-left: 1.3rem; margin: 6px 0; }
+
+.phrase-lesson { margin-top: 8px; }
+.phrase-section { margin: 0 0 22px; }
+.phrase-heading { color: #1d4f91; font-size: 1.35rem; margin: 0 0 10px; }
+.phrase-table { display: grid; gap: 10px; }
+.phrase-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 18px;
+  align-items: start;
+}
+.phrase-en { color: #1d4f91; font-weight: 650; line-height: 1.35; }
+.phrase-note { color: #5b7ea6; font-style: italic; font-weight: 500; }
+.phrase-fr { color: var(--ink); line-height: 1.35; }
+.phrase-translations, .review-row .btn { grid-column: 1 / -1; }
+.phrase-translations .btn { margin-top: 2px; }
+.phrase-toggle { margin-top: 10px; }
+.phrase-row { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .phrase-heading { font-size: 1.15rem; }
+  .phrase-en, .phrase-fr { font-size: 0.98rem; }
+  .phrase-row { gap: 6px 10px; }
+}
