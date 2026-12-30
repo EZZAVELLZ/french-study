@@ -5,6 +5,11 @@ import type { ListeningSession } from "@/data/types";
 import { markListening } from "@/lib/progress";
 import { SpeakButton } from "./SpeakButton";
 
+function optionsFor(answer: string, distractors: string[]): string[] {
+  const others = distractors.filter((text) => text !== answer).slice(0, 2);
+  return [answer, ...others].sort((a, b) => a.localeCompare(b));
+}
+
 export function ListenSession({
   session,
   distractors,
@@ -12,83 +17,67 @@ export function ListenSession({
   session: ListeningSession;
   distractors: string[];
 }) {
-  const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [score, setScore] = useState(0);
+  const [picked, setPicked] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
-  const item = session.items[index];
+  const choices = useMemo(
+    () => session.items.map((item) => optionsFor(item.answerEn, distractors)),
+    [session.items, distractors],
+  );
+  const answered = session.items.filter((_, index) => picked[String(index)]).length;
+  const score = session.items.filter((item, index) => picked[String(index)] === item.answerEn).length;
+  const complete = answered === session.items.length;
 
-  const options = useMemo(() => {
-    if (!item) return [];
-    const others = distractors.filter((text) => text !== item.answerEn).slice(0, 2);
-    return [item.answerEn, ...others].sort((a, b) => a.localeCompare(b));
-  }, [item, distractors]);
-
-  function finish(finalScore: number) {
-    markListening(session.id, finalScore);
+  function finish() {
+    markListening(session.id, score);
     setSaved(true);
-  }
-
-  if (!item) {
-    return (
-      <div className="card">
-        <h1>{session.title}</h1>
-        <p>
-          Score: {score} / {session.items.length}
-        </p>
-        <button className="btn" type="button" onClick={() => finish(score)} disabled={saved}>
-          {saved ? "Saved" : "Save listening"}
-        </button>
-      </div>
-    );
   }
 
   return (
     <div className="card">
       <div className="kicker">
-        {session.title} · {index + 1} / {session.items.length}
+        {session.title} · {session.items.length} sentences
       </div>
       <h1>Listen, then choose the meaning</h1>
-      <p className="muted">Play the sentence. The French text stays hidden until you answer.</p>
-      <SpeakButton text={item.promptFr} label="Play sentence" />
-      {options.map((option) => {
-        const className =
-          picked === null ? "choice" : option === item.answerEn ? "choice correct" : picked === option ? "choice wrong" : "choice";
-        return (
-          <button
-            key={option}
-            type="button"
-            className={className}
-            onClick={() => {
-              if (picked) return;
-              setPicked(option);
-              if (option === item.answerEn) setScore((value) => value + 1);
-            }}
-          >
-            {option}
-          </button>
-        );
-      })}
-      {picked ? (
-        <>
-          <div className="example">
-            <div>{item.promptFr}</div>
-            <div className="muted">{item.answerEn}</div>
-          </div>
-          <div className="row" style={{ marginTop: 12 }}>
-            <button
-              className="btn"
-              type="button"
-              onClick={() => {
-                setPicked(null);
-                setIndex((value) => value + 1);
-              }}
-            >
-              Next
-            </button>
-          </div>
-        </>
-      ) : null}
+      <p className="muted">Play each sentence. The French text stays hidden until you answer. All of the questions are on this page.</p>
+      <div className="question-stack">
+        {session.items.map((item, index) => {
+          const choice = picked[String(index)] ?? null;
+          return (
+            <article className="practice-block" key={`${item.itemId}-${index}`}>
+              <p><strong>Question {index + 1}</strong></p>
+              <SpeakButton text={item.promptFr} label="Play sentence" />
+              {(choices[index] ?? []).map((option) => {
+                const className =
+                  choice === null ? "choice" : option === item.answerEn ? "choice correct" : choice === option ? "choice wrong" : "choice";
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    className={className}
+                    disabled={choice !== null}
+                    onClick={() => {
+                      if (choice) return;
+                      setPicked((current) => ({ ...current, [String(index)]: option }));
+                    }}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+              {choice ? (
+                <div className="example">
+                  <div>{item.promptFr}</div>
+                  <div className="muted">{item.answerEn}</div>
+                </div>
+              ) : null}
+            </article>
+          );
+        })}
+      </div>
+      <p>Score: {score} / {session.items.length}</p>
+      <button className="btn" type="button" onClick={finish} disabled={!complete || saved}>
+        {saved ? "Saved" : "Save listening"}
+      </button>
     </div>
   );
 }

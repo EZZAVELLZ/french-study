@@ -27,6 +27,9 @@ import {
   passeSimpleForms,
   subjunctiveForms,
 } from "@/data/verb-tenses";
+import { VerbQuizBatch } from "./VerbQuizBatch";
+
+const QUIZ_PAGE = 5;
 
 const TEST_QUESTIONS: { id: TestQuestion; label: string }[] = [
   { id: "present", label: "Present" },
@@ -35,6 +38,11 @@ const TEST_QUESTIONS: { id: TestQuestion; label: string }[] = [
   { id: "futur-proche", label: "Futur proche" },
   { id: "future", label: "Futur simple" },
 ];
+
+function verbTestDeck(infinitive: string, kind: "test" | "imparfait"): VerbCard[] {
+  if (kind === "imparfait") return testItemsForVerb(infinitive, "imparfait");
+  return TEST_QUESTIONS.flatMap((question) => testItemsForVerb(infinitive, question.id));
+}
 
 const VERB_GROUPS = [
   { id: "irregular", label: "Irregular", group: "Irregular" },
@@ -704,10 +712,9 @@ export function VerbPractice() {
 
   function startTest(kind: "test" | "imparfait") {
     if (!verb) return;
-    const first = kind === "imparfait" ? "imparfait" : TEST_QUESTIONS[0].id;
     setMode(kind);
     setQuestionIndex(0);
-    setItems(testItemsForVerb(verb, first));
+    setItems(verbTestDeck(verb, kind));
     setItemIndex(0);
     setFinished(false);
     resetAnswer();
@@ -735,27 +742,8 @@ export function VerbPractice() {
   }
 
   function nextItem() {
-    if (mode === "regular") {
-      if (itemIndex + 1 < items.length) {
-        setItemIndex((value) => value + 1);
-        resetAnswer();
-        return;
-      }
-      setFinished(true);
-      resetAnswer();
-      return;
-    }
-    if (!verb || !question) return;
-    if (itemIndex + 1 < items.length) {
-      setItemIndex((value) => value + 1);
-      resetAnswer();
-      return;
-    }
-    if (mode === "test" && questionIndex + 1 < TEST_QUESTIONS.length) {
-      const nextQuestion = TEST_QUESTIONS[questionIndex + 1].id;
-      setQuestionIndex((value) => value + 1);
-      setItems(testItemsForVerb(verb, nextQuestion));
-      setItemIndex(0);
+    if (itemIndex + QUIZ_PAGE < items.length) {
+      setItemIndex((value) => value + QUIZ_PAGE);
       resetAnswer();
       return;
     }
@@ -822,145 +810,16 @@ export function VerbPractice() {
       );
     }
 
-    const answered = result !== null;
+    const pageCards = items.slice(itemIndex, itemIndex + QUIZ_PAGE);
     return (
       <main className="book">
         <BackLinks onBackToVerbs={backToVerbs} />
-        <p className="kicker">
-          Regular structure · {verbGroup(card.infinitive)} · <TenseName name={questionLabel(question)} />
-        </p>
-        <h1>{card.infinitive}</h1>
+        <p className="kicker">Regular structure</p>
+        <h1>Regular -er, -ir, and -re</h1>
         <p className="lede">
-          Question {itemIndex + 1} of {items.length}. <TenseName name={questionLabel(question)} />
-          {card.subject ? ` · ${card.subject}` : ""}. {styleLabel(card)}.
+          Questions {itemIndex + 1}–{itemIndex + pageCards.length} of {items.length}. Five questions stay on the screen.
         </p>
-        <p className="tense-explain">{tenseExplanation(questionLabel(question), card.infinitive)}</p>
-        <section className="card flash">
-          <p className="muted small">{card.infinitive}</p>
-          <p className="french">{card.prompt}</p>
-          <EnglishReveal key={card.id} text={card.english} id="en-regular" />
-          {card.style === "type" ? (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (!answered) checkType();
-              }}
-            >
-              <label className="small" htmlFor="verb-answer">
-                {card.question === "participle" ? "Type the past participle." : "Type the full form, including the subject."}
-              </label>
-              <input
-                id="verb-answer"
-                className="verb-input"
-                value={typed}
-                onChange={(event) => setTyped(event.target.value)}
-                disabled={answered}
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-              />
-              <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn" type="submit" disabled={answered || typed.trim().length === 0}>
-                  Check
-                </button>
-              </div>
-            </form>
-          ) : null}
-
-          {card.style === "ending" && card.tense !== "passe-compose" ? (
-            <div>
-              <div className="row">
-                {card.endingOptions?.map((option) => (
-                  <button
-                    key={option}
-                    className={`btn ghost${ending === option ? " picked" : ""}`}
-                    type="button"
-                    disabled={answered}
-                    onClick={() => setEnding(option)}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-              <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn" type="button" disabled={answered || !ending} onClick={checkEnding}>
-                  Check
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {card.style === "ending" && card.tense === "passe-compose" ? (
-            <div>
-              <p className="small">Auxiliary</p>
-              <div className="row">
-                {card.auxOptions?.map((option) => (
-                  <button
-                    key={`${option}-aux`}
-                    className={`btn ghost${aux === option ? " picked" : ""}`}
-                    type="button"
-                    disabled={answered}
-                    onClick={() => setAux(option)}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-              <p className="small" style={{ marginTop: 12 }}>
-                Past participle
-              </p>
-              <div className="row">
-                {card.participleOptions?.map((option) => (
-                  <button
-                    key={`${option}-part`}
-                    className={`btn ghost${participle === option ? " picked" : ""}`}
-                    type="button"
-                    disabled={answered}
-                    onClick={() => setParticiple(option)}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-              <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn" type="button" disabled={answered || !aux || !participle} onClick={checkEnding}>
-                  Check
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {card.style === "choice" ? (
-            <div>
-              {card.choices?.map((option) => {
-                const state = !answered ? "" : card.accepted.includes(option) ? " correct" : option === choice ? " wrong" : "";
-                return (
-                  <button
-                    key={option}
-                    className={`choice${state}`}
-                    type="button"
-                    disabled={answered}
-                    onClick={() => checkChoice(option)}
-                  >
-                    {option}
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-
-          {result === "right" ? <p className="feedback ok">Right. {shown}</p> : null}
-          {result === "close" ? <p className="feedback close">Close. The accents differ. The correct spelling is {shown}.</p> : null}
-          {result === "wrong" ? <p className="feedback bad">Not yet. The correct form is {shown}.</p> : null}
-          {answered && card.note ? <p className="muted small">{card.note}</p> : null}
-          {answered ? (
-            <div className="row" style={{ marginTop: 12 }}>
-              <button className="btn" type="button" onClick={nextItem}>
-                Next
-              </button>
-            </div>
-          ) : null}
-        </section>
+        <VerbQuizBatch key={itemIndex} cards={pageCards} startNumber={itemIndex + 1} onComplete={nextItem} />
       </main>
     );
   }
@@ -1260,157 +1119,20 @@ export function VerbPractice() {
     );
   }
 
-  const answered = result !== null;
-  const questionNumber = mode === "imparfait" ? null : questionIndex + 1;
+  const pageCards = items.slice(itemIndex, itemIndex + QUIZ_PAGE);
 
   return (
     <main className="book">
       <BackLinks onBackToVerbs={backToVerbs} onBackToVerb={backToThisVerb} />
       <p className="kicker">
-        {sheet.infinitive} · <TenseName name={questionLabel(question)} />
+        {sheet.infinitive} · {mode === "imparfait" ? <TenseName name="Imparfait" /> : "Test"}
       </p>
       <h1>Test</h1>
-      {mode === "test" ? (
-        <ol className="question-steps" aria-label="Test questions">
-          {TEST_QUESTIONS.map((item, index) => (
-            <li key={item.id} className={index === questionIndex ? "on" : undefined}>
-              {index + 1} <TenseName name={item.label} />
-            </li>
-          ))}
-        </ol>
-      ) : null}
       <p className="lede">
-        {questionNumber ? `Question ${questionNumber} of ${TEST_QUESTIONS.length}. ` : ""}
-        <TenseName name={questionLabel(question)} />
-        {card.subject ? ` · ${card.subject}` : ""}. {styleLabel(card)}.
+        Questions {itemIndex + 1}–{itemIndex + pageCards.length} of {items.length}. Five questions stay on the screen.
+        English stays hidden until you press Show English.
       </p>
-      <p className="tense-explain">{tenseExplanation(questionLabel(question), sheet.infinitive)}</p>
-      <section className="card flash">
-        <p className="muted small">{card.infinitive}</p>
-        <p className="french">{card.prompt}</p>
-        <EnglishReveal key={card.id} text={card.english} id="en-test" />
-        {card.style === "type" ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!answered) checkType();
-            }}
-          >
-            <label className="small" htmlFor="verb-answer">
-              {card.question === "participle" ? "Type the past participle." : "Type the full form, including the subject."}
-            </label>
-            <input
-              id="verb-answer"
-              className="verb-input"
-              value={typed}
-              onChange={(event) => setTyped(event.target.value)}
-              disabled={answered}
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-            />
-            <div className="row" style={{ marginTop: 12 }}>
-              <button className="btn" type="submit" disabled={answered || typed.trim().length === 0}>
-                Check
-              </button>
-            </div>
-          </form>
-        ) : null}
-
-        {card.style === "ending" && card.tense !== "passe-compose" ? (
-          <div>
-            <div className="row">
-              {card.endingOptions?.map((option) => (
-                <button
-                  key={option}
-                  className={`btn ghost${ending === option ? " picked" : ""}`}
-                  type="button"
-                  disabled={answered}
-                  onClick={() => setEnding(option)}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-            <div className="row" style={{ marginTop: 12 }}>
-              <button className="btn" type="button" disabled={answered || !ending} onClick={checkEnding}>
-                Check
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {card.style === "ending" && card.tense === "passe-compose" ? (
-          <div>
-            <p className="small">Auxiliary</p>
-            <div className="row">
-              {card.auxOptions?.map((option) => (
-                <button
-                  key={`${option}-aux`}
-                  className={`btn ghost${aux === option ? " picked" : ""}`}
-                  type="button"
-                  disabled={answered}
-                  onClick={() => setAux(option)}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-            <p className="small" style={{ marginTop: 12 }}>
-              Past participle
-            </p>
-            <div className="row">
-              {card.participleOptions?.map((option) => (
-                <button
-                  key={`${option}-part`}
-                  className={`btn ghost${participle === option ? " picked" : ""}`}
-                  type="button"
-                  disabled={answered}
-                  onClick={() => setParticiple(option)}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-            <div className="row" style={{ marginTop: 12 }}>
-              <button className="btn" type="button" disabled={answered || !aux || !participle} onClick={checkEnding}>
-                Check
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {card.style === "choice" ? (
-          <div>
-            {card.choices?.map((option) => {
-              const state = !answered ? "" : card.accepted.includes(option) ? " correct" : option === choice ? " wrong" : "";
-              return (
-                <button
-                  key={option}
-                  className={`choice${state}`}
-                  type="button"
-                  disabled={answered}
-                  onClick={() => checkChoice(option)}
-                >
-                  {option}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-
-        {result === "right" ? <p className="feedback ok">Right. {shown}</p> : null}
-        {result === "close" ? <p className="feedback close">Close. The accents differ. The correct spelling is {shown}.</p> : null}
-        {result === "wrong" ? <p className="feedback bad">Not yet. The correct form is {shown}.</p> : null}
-        {answered && card.note ? <p className="muted small">{card.note}</p> : null}
-        {answered ? (
-          <div className="row" style={{ marginTop: 12 }}>
-            <button className="btn" type="button" onClick={nextItem}>
-              Next
-            </button>
-          </div>
-        ) : null}
-      </section>
+      <VerbQuizBatch key={`${mode}-${itemIndex}`} cards={pageCards} startNumber={itemIndex + 1} onComplete={nextItem} />
       <p className="muted small" style={{ marginTop: 12 }}>
         {verbGroup(sheet.infinitive)}
       </p>

@@ -113,17 +113,15 @@ export function GrammarLesson({
           ))}
         </Fold>
       ))}
-      {shownQuestions.length ? (
+      {allQuestions.length ? (
         <Fold title="Practice" open={!embedded}>
-          <p className="muted">Answer on this page. The explanation stays above.</p>
+          <p className="muted">Answer on this page. The explanation stays above. At least five questions are shown together.</p>
           <QuestionList questions={shownQuestions} answers={answers} onAnswer={(index, option) => setAnswers((current) => ({ ...current, [index]: option }))} offset={0} />
-        </Fold>
-      ) : null}
-      {partQuestions.length ? (
-        <Fold title="Find the parts" open={!embedded}>
-          <p className="muted">
-            Each question names a part of the sentence and explains that name in plain English. Choose the word that matches.
-          </p>
+          {partQuestions.length ? (
+            <p className="muted">
+              Each of the next questions names a part of the sentence and explains that name in plain English. Choose the word that matches.
+            </p>
+          ) : null}
           <QuestionList
             questions={partQuestions}
             answers={answers}
