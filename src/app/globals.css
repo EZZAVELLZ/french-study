@@ -219,6 +219,11 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
   padding: 10px 8px; cursor: pointer; text-align: left; color: var(--ink);
 }
 .word-btn.open { border-color: var(--burgundy); background: #fbecea; }
+.word-btn.irregular-btn {
+  background: #f6e27a;
+  border-color: #c9a227;
+  color: #3d3208;
+}
 .form-card { margin: 0 0 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .form-name { font-size: 1.15rem; }
 

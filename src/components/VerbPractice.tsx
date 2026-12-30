@@ -557,7 +557,7 @@ export function VerbPractice() {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [shown, setShown] = useState("");
   const [finished, setFinished] = useState(false);
-  const [openGroups, setOpenGroups] = useState<string[]>([]);
+  const [openGroups, setOpenGroups] = useState<string[]>(VERB_GROUPS.map((item) => item.id));
   const listScrollY = useRef(0);
   const restoreListScroll = useRef(false);
   const pendingGroupJump = useRef<string | null>(null);
@@ -1065,7 +1065,12 @@ export function VerbPractice() {
                     </button>
                   ) : null}
                   {verbs.map((name) => (
-                    <button key={name} className="word-btn" type="button" onClick={() => openVerb(name)}>
+                    <button
+                      key={name}
+                      className={item.id === "irregular" ? "word-btn irregular-btn" : "word-btn"}
+                      type="button"
+                      onClick={() => openVerb(name)}
+                    >
                       {name}
                     </button>
                   ))}
@@ -1088,6 +1093,8 @@ export function VerbPractice() {
         <h1>{sheet.infinitive}</h1>
         <EnglishReveal text={sheet.english} id="en-infinitive" />
         <p className="lede">Study shows the forms. Test asks for the present, the past participle, the passé composé, the futur proche, and the futur simple.</p>
+        <CompoundFamily infinitive={sheet.infinitive} />
+        <EndingPatterns infinitive={sheet.infinitive} />
         <div className="row">
           <button className="btn" type="button" onClick={openStudy}>
             Study
