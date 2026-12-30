@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { LOADED_WEEKS, TARGETS, weekPlan, weekTitle } from "@/data/catalog";
+import { learningSections, reviewRows } from "@/data/day-lessons";
+import { translationsForWeek } from "@/data/week-translations";
 import { dayPlan, DAYS } from "@/data/week-days";
 
 export function generateStaticParams() {
@@ -10,6 +12,7 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
   const { week: raw } = await params;
   const week = Number(raw);
   const plan = weekPlan(week);
+  const translations = plan.loaded ? await translationsForWeek(week) : {};
 
   return (
     <main className="book">
@@ -35,7 +38,10 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
           <ol className="contents-list">
             {DAYS.map((day) => {
               const item = dayPlan(week, day);
-              const sentences = item.chains.reduce((sum, chain) => sum + chain.items.length, 0);
+              const sentences =
+                item.kind === "review"
+                  ? reviewRows(week, day, translations).length
+                  : learningSections(week, day, translations).reduce((sum, section) => sum + section.rows.length, 0);
               return (
                 <li key={day}>
                   <Link href={`/week/${week}/day/${day}`} className="contents-row">
@@ -44,7 +50,7 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
                       <strong>{item.title}</strong>
                       <span className="muted">
                         {item.kind === "review" ? "Review" : "Learning"} · {item.vocabulary.length} words · {sentences}{" "}
-                        sentences
+                        phrases
                         {item.grammar.length
                           ? ` · ${item.grammar.map((slice) => slice.topic.title).join(" · ")}`
                           : ""}

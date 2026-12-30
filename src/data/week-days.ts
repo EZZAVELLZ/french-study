@@ -45,12 +45,26 @@ export function dayTitle(day: DayNumber): string {
   return DAY_TITLES[day];
 }
 
-function chunks<T>(items: T[], parts: number): T[][] {
-  const result: T[][] = Array.from({ length: parts }, () => []);
-  items.forEach((item, index) => {
-    result[Math.floor((index * parts) / items.length)].push(item);
-  });
-  return result;
+const DAY_QUOTAS: Record<VocabItem["category"], number> = {
+  verb: 2,
+  adverb: 2,
+  connector: 2,
+  expression: 4,
+  adjective: 3,
+  noun: 7,
+};
+
+function mixedVocabulary(week: number): VocabItem[][] {
+  const items = itemsForWeek(week);
+  const days: VocabItem[][] = LEARNING_DAYS.map(() => []);
+  for (const category of Object.keys(DAY_QUOTAS) as VocabItem["category"][]) {
+    const group = items.filter((item) => item.category === category);
+    const size = DAY_QUOTAS[category];
+    days.forEach((day, index) => {
+      day.push(...group.slice(index * size, index * size + size));
+    });
+  }
+  return days;
 }
 
 function learningIndex(day: DayNumber): number {
@@ -58,18 +72,11 @@ function learningIndex(day: DayNumber): number {
 }
 
 function sentencesByLearningDay(week: number): PhraseChain[][] {
-  const flat = phrasesForWeek(week).flatMap((chain) =>
-    chain.items.map((item) => ({ chain, item })),
-  );
-  return chunks(flat, LEARNING_DAYS.length).map((group) => {
-    const chains: PhraseChain[] = [];
-    for (const { chain, item } of group) {
-      const last = chains[chains.length - 1];
-      if (last && last.id === chain.id) last.items.push(item);
-      else chains.push({ ...chain, items: [item] });
-    }
-    return chains;
+  const days: PhraseChain[][] = LEARNING_DAYS.map(() => []);
+  phrasesForWeek(week).forEach((chain, index) => {
+    days[index % LEARNING_DAYS.length].push(chain);
   });
+  return days;
 }
 
 function grammarByLearningDay(week: number): GrammarSlice[][] {
@@ -141,7 +148,7 @@ function mergeGrammar(groups: GrammarSlice[][]): GrammarSlice[] {
 }
 
 export function dayPlan(week: number, day: DayNumber): DayPlan {
-  const vocabulary = chunks(itemsForWeek(week), LEARNING_DAYS.length);
+  const vocabulary = mixedVocabulary(week);
   const sentences = sentencesByLearningDay(week);
   const grammar = grammarByLearningDay(week);
 

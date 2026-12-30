@@ -21,32 +21,6 @@ function FrenchCell({ row }: { row: LessonRow }) {
   );
 }
 
-function Translations({ row }: { row: LessonRow }) {
-  const [open, setOpen] = useState(false);
-  if (!row.direct && !row.natural) return null;
-  return (
-    <div className="phrase-translations">
-      <button type="button" className="btn ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? "Hide translations" : "Show translations"}
-      </button>
-      {open ? (
-        <div className="translations">
-          {row.direct ? (
-            <div>
-              <span className="translation-label">Direct translation:</span> <span lang="en">{row.direct}</span>
-            </div>
-          ) : null}
-          {row.natural ? (
-            <div>
-              <span className="translation-label">Natural translation:</span> <span lang="en">{row.natural}</span>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 function LessonSectionView({ section }: { section: LessonSection }) {
   const [open, setOpen] = useState(false);
   const hasTranslations = section.rows.some((row) => row.direct || row.natural);
@@ -87,8 +61,9 @@ export function PhraseLesson({ sections }: { sections: LessonSection[] }) {
   return (
     <div className="phrase-lesson">
       <p className="lede">
-        Read each line from the short phrase to the longer sentence. English is on the left and French is on the right.
-        Direct and natural translations stay closed until you ask for them.
+        English is on the left and French is on the right. Each structure starts with a short phrase, then the same phrase
+        comes back with a small change and grows into a longer sentence. Direct and natural translations stay closed until
+        you ask for them.
       </p>
       {sections.map((section) => (
         <LessonSectionView key={section.title} section={section} />
