@@ -1,5 +1,14 @@
 import { vocabulary } from "./catalog";
 import { ALLER_PRESENT, conjugationFor, withSubject, type VerbConjugation } from "./conjugations";
+import {
+  compoundRows,
+  conditionalForms,
+  futurAnterieurAuxiliary,
+  imperativeForms,
+  passeSimpleForms,
+  plusQueParfaitAuxiliary,
+  subjunctiveForms,
+} from "./verb-tenses";
 
 export const PRACTICE_TENSES = [
   { id: "present", label: "Present" },
@@ -10,6 +19,15 @@ export const PRACTICE_TENSES = [
 ] as const;
 
 export type PracticeTense = (typeof PRACTICE_TENSES)[number]["id"];
+export type StudyTense =
+  | PracticeTense
+  | "participle"
+  | "plus-que-parfait"
+  | "passe-simple"
+  | "futur-anterieur"
+  | "conditionnel"
+  | "subjonctif"
+  | "imperatif";
 export type QuestionStyle = "type" | "ending" | "choice";
 export type TestQuestion = "present" | "participle" | "passe-compose" | "future" | "futur-proche" | "imparfait";
 
@@ -142,6 +160,12 @@ export type StudySheet = {
   participleEnglish: string;
   agreement?: string;
   passeCompose: StudyRow[];
+  plusQueParfait: StudyRow[];
+  passeSimple: StudyRow[];
+  futurAnterieur: StudyRow[];
+  conditionnel: StudyRow[];
+  subjonctif: StudyRow[];
+  imperatif: StudyRow[];
   auxiliary: "avoir" | "être";
 };
 
@@ -362,7 +386,7 @@ export function englishParticiple(infinitive: string): string {
   return withRest(participleEnglish(head), rest);
 }
 
-export function englishSentence(infinitive: string, tense: PracticeTense | "participle", subject: string): string {
+export function englishSentence(infinitive: string, tense: StudyTense, subject: string): string {
   if (tense === "participle") return englishParticiple(infinitive);
   const who = subjectEnglish(subject);
   if (infinitive === "être") {
@@ -370,6 +394,12 @@ export function englishSentence(infinitive: string, tense: PracticeTense | "part
     if (tense === "imparfait") return bePast(subject);
     if (tense === "future") return `${who.pronoun} will be`;
     if (tense === "futur-proche") return `${goingTo(subject)} be`;
+    if (tense === "plus-que-parfait") return `${who.pronoun} had been`;
+    if (tense === "futur-anterieur") return `${who.pronoun} will have been`;
+    if (tense === "conditionnel") return `${who.pronoun} would be`;
+    if (tense === "subjonctif") return `that ${who.pronoun} be`;
+    if (tense === "passe-simple") return `${who.pronoun} ${who.pronoun === "I" || who.third ? "was" : "were"}`;
+    if (tense === "imperatif") return imperativeEnglish(subject, "be");
     return `${who.pronoun} ${who.pronoun === "I" || who.third ? "was" : "were"}`;
   }
   const { head, rest } = splitEnglish(englishBase(infinitive));
@@ -396,12 +426,48 @@ export function englishSentence(infinitive: string, tense: PracticeTense | "part
     const was = who.pronoun === "I" || who.third ? "was" : "were";
     return `${who.pronoun} ${was} ${withRest(ingEnglish(head), rest)}`;
   }
+  if (tense === "conditionnel") {
+    if (infinitive === "pouvoir") return `${who.pronoun} would be able to`;
+    if (infinitive === "devoir") return `${who.pronoun} would have to`;
+    if (infinitive === "avoir") return `${who.pronoun} would have`;
+    return `${who.pronoun} would ${withRest(head, rest)}`;
+  }
+  if (tense === "plus-que-parfait") {
+    if (infinitive === "pouvoir") return `${who.pronoun} had been able to`;
+    if (infinitive === "devoir") return `${who.pronoun} had had to`;
+    if (infinitive === "avoir") return `${who.pronoun} had had`;
+    return `${who.pronoun} had ${withRest(participleEnglish(head), rest)}`;
+  }
+  if (tense === "futur-anterieur") {
+    if (infinitive === "pouvoir") return `${who.pronoun} will have been able to`;
+    if (infinitive === "devoir") return `${who.pronoun} will have had to`;
+    if (infinitive === "avoir") return `${who.pronoun} will have had`;
+    return `${who.pronoun} will have ${withRest(participleEnglish(head), rest)}`;
+  }
+  if (tense === "subjonctif") {
+    if (infinitive === "pouvoir") return `that ${who.pronoun} can`;
+    if (infinitive === "devoir") return `that ${who.pronoun} must`;
+    if (infinitive === "avoir") return `that ${who.pronoun} ${who.third ? "has" : "have"}`;
+    const verb = who.third ? thirdPerson(head) : head;
+    return `that ${who.pronoun} ${withRest(verb, rest)}`;
+  }
+  if (tense === "imperatif") {
+    if (infinitive === "pouvoir") return imperativeEnglish(subject, "be able to");
+    if (infinitive === "devoir") return imperativeEnglish(subject, "have to");
+    return imperativeEnglish(subject, withRest(head, rest));
+  }
   if (infinitive === "pouvoir") {
     const was = who.pronoun === "I" || who.third ? "was" : "were";
     return `${who.pronoun} ${was} able to`;
   }
   if (infinitive === "devoir") return `${who.pronoun} had to`;
+  if (tense === "passe-simple") return `${who.pronoun} ${withRest(pastEnglish(head), rest)}`;
   return `${who.pronoun} ${withRest(pastEnglish(head), rest)}`;
+}
+
+function imperativeEnglish(subject: string, action: string): string {
+  if (subject === "nous") return `let's ${action}`;
+  return action;
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -759,6 +825,46 @@ function simpleRows(verb: VerbConjugation, tense: PracticeTense): StudyRow[] {
   }));
 }
 
+function conjugatedRows(
+  verb: VerbConjugation,
+  tense: StudyTense,
+  forms: readonly string[],
+  prefix = "",
+): StudyRow[] {
+  return SIX_SUBJECTS.map((subject) => {
+    const form = forms[subject.index];
+    const spokenForm = phrase(subject.label, form);
+    const spoken = prefix
+      ? `${prefix === "que " && /^[aeiouàâäéèêëîïôùûüh]/i.test(spokenForm) ? "qu'" : prefix}${spokenForm}`
+      : spokenForm;
+    return {
+      subject: subject.label,
+      form: spoken,
+      english: englishSentence(verb.infinitive, tense, subject.label),
+    };
+  });
+}
+
+function compoundStudyRows(
+  verb: VerbConjugation,
+  tense: "plus-que-parfait" | "futur-anterieur",
+  auxiliary: readonly string[],
+): StudyRow[] {
+  return compoundRows(verb, auxiliary as VerbConjugation["present"]).map((row) => ({
+    ...row,
+    english: englishSentence(verb.infinitive, tense, row.subject),
+  }));
+}
+
+function imperativeRows(verb: VerbConjugation): StudyRow[] {
+  const forms = imperativeForms(verb);
+  return [
+    { subject: "tu", form: forms.tu, english: englishSentence(verb.infinitive, "imperatif", "tu") },
+    { subject: "nous", form: forms.nous, english: englishSentence(verb.infinitive, "imperatif", "nous") },
+    { subject: "vous", form: forms.vous, english: englishSentence(verb.infinitive, "imperatif", "vous") },
+  ];
+}
+
 function passeRows(verb: VerbConjugation): StudyRow[] {
   if (verb.auxiliary !== "être" || !verb.agreement) {
     return SIX_SUBJECTS.map((subject) => ({
@@ -798,6 +904,12 @@ export function studySheet(infinitive: string): StudySheet {
         ? `${verb.agreement.m}, ${verb.agreement.f}, ${verb.agreement.mp}, ${verb.agreement.fp}`
         : undefined,
     passeCompose: passeRows(verb),
+    plusQueParfait: compoundStudyRows(verb, "plus-que-parfait", plusQueParfaitAuxiliary(verb)),
+    passeSimple: conjugatedRows(verb, "passe-simple", passeSimpleForms(verb)),
+    futurAnterieur: compoundStudyRows(verb, "futur-anterieur", futurAnterieurAuxiliary(verb)),
+    conditionnel: conjugatedRows(verb, "conditionnel", conditionalForms(verb)),
+    subjonctif: conjugatedRows(verb, "subjonctif", subjunctiveForms(verb), "que "),
+    imperatif: imperativeRows(verb),
     auxiliary: verb.auxiliary,
   };
 }

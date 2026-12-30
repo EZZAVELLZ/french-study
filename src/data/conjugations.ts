@@ -2074,6 +2074,29 @@ function startsWithVowelSound(form: string): boolean {
   return /^[aeiouàâäéèêëîïôùûüh]/i.test(form);
 }
 
+function conditionalFromFuture(verb: VerbConjugation): PersonForms {
+  const future = verb.future ?? verb.present;
+  const stem = future[0].endsWith("ai") ? future[0].slice(0, -2) : future[0];
+  return [`${stem}ais`, `${stem}ais`, `${stem}ait`, `${stem}ions`, `${stem}iez`, `${stem}aient`];
+}
+
+function subjunctiveFromPresent(verb: VerbConjugation): PersonForms {
+  const special: Record<string, PersonForms> = {
+    être: ["sois", "sois", "soit", "soyons", "soyez", "soient"],
+    avoir: ["aie", "aies", "ait", "ayons", "ayez", "aient"],
+    aller: ["aille", "ailles", "aille", "allions", "alliez", "aillent"],
+    faire: ["fasse", "fasses", "fasse", "fassions", "fassiez", "fassent"],
+    pouvoir: ["puisse", "puisses", "puisse", "puissions", "puissiez", "puissent"],
+    savoir: ["sache", "saches", "sache", "sachions", "sachiez", "sachent"],
+    vouloir: ["veuille", "veuilles", "veuille", "voulions", "vouliez", "veuillent"],
+  };
+  if (special[verb.infinitive]) return special[verb.infinitive];
+  const ils = verb.present[5];
+  const stem = ils.endsWith("ent") ? ils.slice(0, -3) : ils;
+  const nousStem = verb.imperfect[3].endsWith("ions") ? verb.imperfect[3].slice(0, -4) : verb.imperfect[3];
+  return [`${stem}e`, `${stem}es`, `${stem}e`, `${nousStem}ions`, `${nousStem}iez`, `${stem}ent`];
+}
+
 export function withSubject(subject: string, form: string): string {
   if (subject === "je" && startsWithVowelSound(form)) return `j'${form}`;
   return `${subject} ${form}`;
@@ -2104,15 +2127,16 @@ export function formsForTense(verb: VerbConjugation, tense: WeekTense): string[]
     return SUBJECTS.map((subject, index) => withSubject(subject, future[index]));
   }
   if (tense === "conditionnel") {
-    const conditional = verb.conditional ?? verb.imperfect;
+    const conditional = verb.conditional ?? conditionalFromFuture(verb);
     return SUBJECTS.map((subject, index) => withSubject(subject, conditional[index]));
   }
   if (tense === "subjonctif") {
-    const subjunctive = verb.subjunctive ?? verb.present;
+    const subjunctive = verb.subjunctive ?? subjunctiveFromPresent(verb);
     return SUBJECTS.map((subject, index) => {
       const form = subjunctive[index];
-      if (subject === "je" && startsWithVowelSound(form)) return `que j'${form}`;
-      return `que ${subject} ${form}`;
+      const spoken = withSubject(subject === "il/elle/on" ? "il" : subject === "ils/elles" ? "ils" : subject, form);
+      if (/^[aeiouàâäéèêëîïôùûüh]/i.test(spoken) || spoken.startsWith("j'")) return `qu'${spoken}`;
+      return `que ${spoken}`;
     });
   }
   if (tense === "plus-que-parfait") {

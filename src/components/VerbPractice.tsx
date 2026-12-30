@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   checkTypedAnswer,
+  englishParticiple,
+  englishSentence,
   isRegularVerb,
   PRACTICE_VERBS,
   randomPracticeVerb,
@@ -15,9 +17,17 @@ import {
   verbsInGroup,
   type CheckResult,
   type StudyRow,
+  type StudyTense,
   type TestQuestion,
   type VerbCard,
 } from "@/data/verb-practice";
+import { conjugationFor } from "@/data/conjugations";
+import {
+  conditionalForms,
+  imperativeForms,
+  passeSimpleForms,
+  subjunctiveForms,
+} from "@/data/verb-tenses";
 
 const TEST_QUESTIONS: { id: TestQuestion; label: string }[] = [
   { id: "present", label: "Present" },
@@ -114,7 +124,7 @@ const RULE_PAGES: Record<
     intro: "Model: parler. Drop -er to get the stem parl. The passé composé uses avoir. The past participle does not change with the pronoun.",
     spellingNote: "Spelling-change verbs such as manger and commencer still follow the -er family.",
     present: ruleRows("parl", ["e", "es", "e", "ons", "ez", "ent"]),
-    participle: ruleRows("parl", ["é", "é", "é", "é", "é", "é"]),
+    participle: [{ subject: "past participle", parts: [{ text: "parl", kind: "stem" }, { text: "é", kind: "ending" }] }],
     passe: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_AVOIR[index], "parl", "é")),
     proche: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_ALLER[index], "parl", "er")),
     simple: ruleRows("parler", ["ai", "as", "a", "ons", "ez", "ont"]),
@@ -126,7 +136,7 @@ const RULE_PAGES: Record<
     model: "finir",
     intro: "Model: finir. Drop -ir to get the stem fin. In the present plural and in the imparfait, the stem adds iss. The passé composé uses avoir. The past participle does not change with the pronoun.",
     present: ruleRows("fin", ["is", "is", "it", "issons", "issez", "issent"]),
-    participle: ruleRows("fin", ["i", "i", "i", "i", "i", "i"]),
+    participle: [{ subject: "past participle", parts: [{ text: "fin", kind: "stem" }, { text: "i", kind: "ending" }] }],
     passe: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_AVOIR[index], "fin", "i")),
     proche: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_ALLER[index], "fin", "ir")),
     simple: ruleRows("finir", ["ai", "as", "a", "ons", "ez", "ont"]),
@@ -138,7 +148,7 @@ const RULE_PAGES: Record<
     model: "vendre",
     intro: "Model: vendre. Drop -re to get the stem vend. With il/elle/on in the present, there is no extra ending. The futur simple drops the final e, so the stem is vendr. The passé composé uses avoir. The past participle does not change with the pronoun.",
     present: ruleRows("vend", ["s", "s", "", "ons", "ez", "ent"]),
-    participle: ruleRows("vend", ["u", "u", "u", "u", "u", "u"]),
+    participle: [{ subject: "past participle", parts: [{ text: "vend", kind: "stem" }, { text: "u", kind: "ending" }] }],
     passe: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_AVOIR[index], "vend", "u")),
     proche: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, RULE_ALLER[index], "vend", "re")),
     simple: ruleRows("vendr", ["ai", "as", "a", "ons", "ez", "ont"]),
@@ -147,13 +157,37 @@ const RULE_PAGES: Record<
 };
 
 const STUDY_JUMPS = [
-  { id: "present", label: "Present" },
-  { id: "past-participle", label: "Past participle" },
-  { id: "passe-compose", label: "Passé composé" },
-  { id: "futur-proche", label: "Futur proche" },
-  { id: "futur-simple", label: "Futur simple" },
-  { id: "imparfait", label: "Imparfait" },
+  { id: "present", label: "Present", group: "Present" },
+  { id: "past-participle", label: "Past participle", group: "Past" },
+  { id: "passe-compose", label: "Passé composé", group: "Past" },
+  { id: "imparfait", label: "Imparfait", group: "Past" },
+  { id: "plus-que-parfait", label: "Plus-que-parfait", group: "Past" },
+  { id: "passe-simple", label: "Passé simple", group: "Past" },
+  { id: "futur-proche", label: "Futur proche", group: "Future" },
+  { id: "futur-simple", label: "Futur simple", group: "Future" },
+  { id: "futur-anterieur", label: "Futur antérieur", group: "Future" },
+  { id: "conditionnel", label: "Conditionnel", group: "Other moods" },
+  { id: "subjonctif", label: "Subjonctif", group: "Other moods" },
+  { id: "imperatif", label: "Impératif", group: "Other moods" },
 ] as const;
+
+const TENSE_GUIDE: Record<
+  string,
+  { tense: StudyTense; meaning: string }
+> = {
+  Present: { tense: "present", meaning: "what is happening now, or what someone does" },
+  "Past participle": { tense: "participle", meaning: "the past form used with avoir or être" },
+  "Passé composé": { tense: "passe-compose", meaning: "a completed past action" },
+  Imparfait: { tense: "imparfait", meaning: "what used to happen, or what was happening" },
+  "Plus-que-parfait": { tense: "plus-que-parfait", meaning: "what had already happened before another past moment" },
+  "Passé simple": { tense: "passe-simple", meaning: "a literary past, useful to recognise in reading" },
+  "Futur proche": { tense: "futur-proche", meaning: "I am going to" },
+  "Futur simple": { tense: "future", meaning: "I will" },
+  "Futur antérieur": { tense: "futur-anterieur", meaning: "what will already have happened by a future moment" },
+  Conditionnel: { tense: "conditionnel", meaning: "what would happen" },
+  Subjonctif: { tense: "subjonctif", meaning: "a mood used after que for a wish, a doubt, or a necessity" },
+  Impératif: { tense: "imperatif", meaning: "a command or a suggestion" },
+};
 
 function styleLabel(card: VerbCard): string {
   if (card.style === "type") return "Type the answer and check it";
@@ -166,65 +200,80 @@ function questionLabel(question: TestQuestion): string {
   return TEST_QUESTIONS.find((item) => item.id === question)?.label ?? question;
 }
 
-function futureNote(question: TestQuestion | undefined): string | null {
-  if (question === "future") return FUTUR_SIMPLE_NOTE;
-  if (question === "futur-proche") return FUTUR_PROCHE_NOTE;
-  return null;
+function exampleFor(name: string, infinitive: string): { french: string; english: string } {
+  const verb = conjugationFor(infinitive);
+  const guide = TENSE_GUIDE[name];
+  if (!verb || !guide) return { french: infinitive, english: infinitive };
+  if (guide.tense === "participle") {
+    return { french: verb.participle, english: englishParticiple(infinitive) };
+  }
+  if (guide.tense === "passe-compose") {
+    const aux = verb.auxiliary === "être" ? "suis" : "ai";
+    const participle = verb.agreement?.m ?? verb.participle;
+    const french = aux === "ai" ? `j'ai ${participle}` : `je suis ${participle}`;
+    return { french, english: englishSentence(infinitive, "passe-compose", "je") };
+  }
+  if (guide.tense === "plus-que-parfait") {
+    const aux = verb.auxiliary === "être" ? "étais" : "avais";
+    const participle = verb.agreement?.m ?? verb.participle;
+    return {
+      french: `j'${aux} ${participle}`,
+      english: englishSentence(infinitive, "plus-que-parfait", "je"),
+    };
+  }
+  if (guide.tense === "futur-anterieur") {
+    const aux = verb.auxiliary === "être" ? "serai" : "aurai";
+    const participle = verb.agreement?.m ?? verb.participle;
+    const french = aux === "aurai" ? `j'aurai ${participle}` : `je serai ${participle}`;
+    return { french, english: englishSentence(infinitive, "futur-anterieur", "je") };
+  }
+  if (guide.tense === "futur-proche") {
+    return { french: `je vais ${infinitive}`, english: englishSentence(infinitive, "futur-proche", "je") };
+  }
+  if (guide.tense === "future") {
+    return { french: `je ${verb.future?.[0] ?? infinitive}`, english: englishSentence(infinitive, "future", "je") };
+  }
+  if (guide.tense === "imparfait") {
+    return { french: `je ${verb.imperfect[0]}`, english: englishSentence(infinitive, "imparfait", "je") };
+  }
+  if (guide.tense === "passe-simple") {
+    const form = passeSimpleForms(verb)[0];
+    const french = /^[aeiouàâäéèêëîïôùûüh]/i.test(form) ? `j'${form}` : `je ${form}`;
+    return { french, english: englishSentence(infinitive, "passe-simple", "je") };
+  }
+  if (guide.tense === "conditionnel") {
+    const form = conditionalForms(verb)[0];
+    return { french: `je ${form}`, english: englishSentence(infinitive, "conditionnel", "je") };
+  }
+  if (guide.tense === "subjonctif") {
+    const form = subjunctiveForms(verb)[0];
+    const french = /^[aeiouàâäéèêëîïôùûüh]/i.test(form) ? `que j'${form}` : `que je ${form}`;
+    return { french, english: englishSentence(infinitive, "subjonctif", "je") };
+  }
+  if (guide.tense === "imperatif") {
+    const form = imperativeForms(verb).tu;
+    return { french: form, english: englishSentence(infinitive, "imperatif", "tu") };
+  }
+  const form = verb.present[0];
+  const french = /^[aeiouàâäéèêëîïôùûüh]/i.test(form) ? `j'${form}` : `je ${form}`;
+  return { french, english: englishSentence(infinitive, "present", "je") };
 }
 
-const TENSE_HINTS: Record<string, string> = {
-  Present: "Present: what is happening now. Je parle means I speak, or I am speaking.",
-  Imparfait: "Imparfait: what used to happen, or what was happening. Je parlais means I used to speak, or I was speaking.",
-  "Passé composé": "Passé composé: a completed past action. J'ai parlé means I spoke, or I have spoken.",
-  "Futur simple": "Futur simple: I will. Je parlerai means I will speak.",
-  "Futur proche": "Futur proche: I am going to. Je vais parler means I am going to speak.",
-  "Past participle": "Past participle: the past form used with avoir or être. Parlé means spoken.",
-};
+function tenseExplanation(name: string, infinitive: string): string {
+  if (name === "Futur simple") return FUTUR_SIMPLE_NOTE;
+  if (name === "Futur proche") return FUTUR_PROCHE_NOTE;
+  const guide = TENSE_GUIDE[name];
+  if (!guide) return name;
+  const example = exampleFor(name, infinitive);
+  return `${name}: ${guide.meaning}. For example, ${example.french} means ${example.english}.`;
+}
 
-function TenseName({ name, stopClick = false }: { name: string; stopClick?: boolean }) {
-  const hint = TENSE_HINTS[name];
-  const [open, setOpen] = useState(false);
-  if (!hint) return <>{name}</>;
+function TenseTitle({ name, infinitive }: { name: string; infinitive: string }) {
+  return <p className="tense-explain">{tenseExplanation(name, infinitive)}</p>;
+}
 
-  function show() {
-    setOpen(true);
-  }
-
-  function hide() {
-    setOpen(false);
-  }
-
-  function onClick(event: MouseEvent<HTMLSpanElement>) {
-    if (stopClick) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-    setOpen(true);
-  }
-
-  return (
-    <span
-      className="tense-name"
-      tabIndex={0}
-      aria-expanded={open}
-      aria-label={`${name}. ${hint}`}
-      onMouseEnter={show}
-      onMouseLeave={hide}
-      onFocus={show}
-      onBlur={hide}
-      onClick={onClick}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") hide();
-      }}
-    >
-      {name}
-      {open ? (
-        <span className="tense-hint" role="tooltip">
-          {hint}
-        </span>
-      ) : null}
-    </span>
-  );
+function TenseName({ name }: { name: string; stopClick?: boolean }) {
+  return <span className="tense-name">{name}</span>;
 }
 
 function EnglishReveal({ text, id }: { text: string; id: string }) {
@@ -241,6 +290,77 @@ function EnglishReveal({ text, id }: { text: string; id: string }) {
       ) : null}
     </div>
   );
+}
+
+function splitEndingRow(subject: string, form: string, ending: string): RuleRow {
+  const stem = form.endsWith(ending) ? form.slice(0, form.length - ending.length) : form;
+  return splitRuleForm(subject, stem, form.endsWith(ending) ? ending : "");
+}
+
+function extraRuleSections(model: string): {
+  past: { id: string; label: string; rows: RuleRow[] }[];
+  later: { id: string; label: string; rows: RuleRow[] }[];
+} {
+  const verb = conjugationFor(model);
+  if (!verb) return { past: [], later: [] };
+  const imparfaitAux = ["avais", "avais", "avait", "avions", "aviez", "avaient"];
+  const futureAux = ["aurai", "auras", "aura", "aurons", "aurez", "auront"];
+  const participle = verb.participle;
+  const simple = passeSimpleForms(verb);
+  const conditional = conditionalForms(verb);
+  const subjunctive = subjunctiveForms(verb);
+  const imperative = imperativeForms(verb);
+  const simpleEndings = model.endsWith("er")
+    ? ["ai", "as", "a", "âmes", "âtes", "èrent"]
+    : ["is", "is", "it", "îmes", "îtes", "irent"];
+  return {
+    past: [
+      {
+        id: "plus-que-parfait",
+        label: "Plus-que-parfait",
+        rows: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, imparfaitAux[index], participle, "")),
+      },
+      {
+        id: "passe-simple",
+        label: "Passé simple",
+        rows: RULE_SUBJECTS.map((subject, index) => splitEndingRow(subject, simple[index], simpleEndings[index])),
+      },
+    ],
+    later: [
+      {
+        id: "futur-anterieur",
+        label: "Futur antérieur",
+        rows: RULE_SUBJECTS.map((subject, index) => splitCompound(subject, futureAux[index], participle, "")),
+      },
+      {
+        id: "conditionnel",
+        label: "Conditionnel",
+        rows: RULE_SUBJECTS.map((subject, index) => splitEndingRow(subject, conditional[index], ["ais", "ais", "ait", "ions", "iez", "aient"][index])),
+      },
+      {
+        id: "subjonctif",
+        label: "Subjonctif",
+        rows: RULE_SUBJECTS.map((subject, index) => {
+          const ending = ["e", "es", "e", "ions", "iez", "ent"][index];
+          const row = splitEndingRow(subject, subjunctive[index], ending);
+          const lead = row.parts[0];
+          return {
+            subject,
+            parts: [{ text: lead.text.startsWith("j'") ? "que j'" : `que ${lead.text}`, kind: "plain" }, ...row.parts.slice(1)],
+          };
+        }),
+      },
+      {
+        id: "imperatif",
+        label: "Impératif",
+        rows: [
+          { subject: "tu", parts: [{ text: imperative.tu, kind: "plain" }] },
+          { subject: "nous", parts: [{ text: imperative.nous, kind: "plain" }] },
+          { subject: "vous", parts: [{ text: imperative.vous, kind: "plain" }] },
+        ],
+      },
+    ],
+  };
 }
 
 function RuleTable({ rows }: { rows: RuleRow[] }) {
@@ -589,7 +709,7 @@ export function VerbPractice() {
           Question {itemIndex + 1} of {items.length}. <TenseName name={questionLabel(question)} />
           {card.subject ? ` · ${card.subject}` : ""}. {styleLabel(card)}.
         </p>
-        {futureNote(question) ? <p className="muted small">{futureNote(question)}</p> : null}
+        <p className="tense-explain">{tenseExplanation(questionLabel(question), card.infinitive)}</p>
         <section className="card flash">
           <p className="muted small">{card.infinitive}</p>
           <p className="french">{card.prompt}</p>
@@ -722,13 +842,16 @@ export function VerbPractice() {
 
   if (mode === "rules" && ruleFamily) {
     const page = RULE_PAGES[ruleFamily];
+    const extra = extraRuleSections(page.model);
     const sections = [
       { id: "present", label: "Present", rows: page.present },
       { id: "past-participle", label: "Past participle", rows: page.participle },
       { id: "passe-compose", label: "Passé composé", rows: page.passe },
+      { id: "imparfait", label: "Imparfait", rows: page.imparfait },
+      ...extra.past,
       { id: "futur-proche", label: "Futur proche", rows: page.proche },
       { id: "futur-simple", label: "Futur simple", rows: page.simple },
-      { id: "imparfait", label: "Imparfait", rows: page.imparfait },
+      ...extra.later,
     ];
     return (
       <main className="book">
@@ -740,15 +863,14 @@ export function VerbPractice() {
         <nav className="study-jump" aria-label="Rule sections">
           {sections.map((section) => (
             <a key={section.id} href={`#${section.id}`}>
-              <TenseName name={section.label} />
+              {section.label}
             </a>
           ))}
         </nav>
         {sections.map((section) => (
           <section key={section.id} id={section.id} className="card study-section" style={{ marginBottom: 14 }}>
-            <h2>
-              <TenseName name={section.label} />
-            </h2>
+            <h2>{section.label}</h2>
+            <p className="tense-explain">{tenseExplanation(section.label, page.model)}</p>
             <RuleTable rows={section.rows} />
           </section>
         ))}
@@ -839,7 +961,7 @@ export function VerbPractice() {
             Test
           </button>
           <button className="btn ghost" type="button" onClick={() => startTest("imparfait")}>
-            Test <TenseName name="Imparfait" stopClick />
+            Test Imparfait
           </button>
           <button className="btn ghost" type="button" onClick={backToVerbs}>
             Back to verbs
@@ -859,45 +981,86 @@ export function VerbPractice() {
         <nav className="study-jump" aria-label="Study sections">
           {STUDY_JUMPS.map((item) => (
             <a key={item.id} href={`#${item.id}`}>
-              <TenseName name={item.label} />
+              {item.label}
             </a>
           ))}
         </nav>
+        <p className="tense-group">Present</p>
         <section id="present" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2><TenseName name="Present" /></h2>
+          <h2>Present</h2>
+          <TenseTitle name="Present" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.present} />
         </section>
+        <p className="tense-group">Past</p>
         <section id="past-participle" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2><TenseName name="Past participle" /></h2>
+          <h2>Past participle</h2>
+          <TenseTitle name="Past participle" infinitive={sheet.infinitive} />
           <p className="french">{sheet.participle}</p>
           {sheet.agreement ? <p className="muted">Agreement: {sheet.agreement}</p> : null}
           <EnglishReveal text={sheet.participleEnglish} id="en-participle" />
         </section>
         <section id="passe-compose" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2><TenseName name="Passé composé" /></h2>
+          <h2>Passé composé</h2>
+          <TenseTitle name="Passé composé" infinitive={sheet.infinitive} />
           <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
           <FormTable rows={sheet.passeCompose} />
         </section>
+        <section id="imparfait" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2>Imparfait</h2>
+          <TenseTitle name="Imparfait" infinitive={sheet.infinitive} />
+          <FormTable rows={sheet.imparfait} />
+        </section>
+        <section id="plus-que-parfait" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2>Plus-que-parfait</h2>
+          <TenseTitle name="Plus-que-parfait" infinitive={sheet.infinitive} />
+          <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
+          <FormTable rows={sheet.plusQueParfait} />
+        </section>
+        <section id="passe-simple" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2>Passé simple</h2>
+          <TenseTitle name="Passé simple" infinitive={sheet.infinitive} />
+          <FormTable rows={sheet.passeSimple} />
+        </section>
+        <p className="tense-group">Future</p>
         <section id="futur-proche" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2><TenseName name="Futur proche" /></h2>
-          <p className="muted small">{FUTUR_PROCHE_NOTE}</p>
+          <h2>Futur proche</h2>
+          <TenseTitle name="Futur proche" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.futurProche} />
         </section>
         <section id="futur-simple" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2><TenseName name="Futur simple" /></h2>
-          <p className="muted small">{FUTUR_SIMPLE_NOTE}</p>
+          <h2>Futur simple</h2>
+          <TenseTitle name="Futur simple" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.future} />
         </section>
-        <section id="imparfait" className="card study-section" style={{ marginBottom: 14 }}>
-          <h2><TenseName name="Imparfait" /></h2>
-          <FormTable rows={sheet.imparfait} />
+        <section id="futur-anterieur" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2>Futur antérieur</h2>
+          <TenseTitle name="Futur antérieur" infinitive={sheet.infinitive} />
+          <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
+          <FormTable rows={sheet.futurAnterieur} />
+        </section>
+        <p className="tense-group">Other moods</p>
+        <section id="conditionnel" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2>Conditionnel</h2>
+          <TenseTitle name="Conditionnel" infinitive={sheet.infinitive} />
+          <FormTable rows={sheet.conditionnel} />
+        </section>
+        <section id="subjonctif" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2>Subjonctif</h2>
+          <TenseTitle name="Subjonctif" infinitive={sheet.infinitive} />
+          <FormTable rows={sheet.subjonctif} />
+        </section>
+        <section id="imperatif" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2>Impératif</h2>
+          <TenseTitle name="Impératif" infinitive={sheet.infinitive} />
+          <p className="muted small">The imperative has no je form. The forms that exist are tu, nous, and vous.</p>
+          <FormTable rows={sheet.imperatif} />
         </section>
         <div className="row">
           <button className="btn" type="button" onClick={() => startTest("test")}>
             Test
           </button>
           <button className="btn ghost" type="button" onClick={() => startTest("imparfait")}>
-            Test <TenseName name="Imparfait" stopClick />
+            Test Imparfait
           </button>
           <button className="btn ghost" type="button" onClick={backToThisVerb}>
             Back to this verb
@@ -971,7 +1134,7 @@ export function VerbPractice() {
         <TenseName name={questionLabel(question)} />
         {card.subject ? ` · ${card.subject}` : ""}. {styleLabel(card)}.
       </p>
-      {futureNote(question) ? <p className="muted small">{futureNote(question)}</p> : null}
+      <p className="tense-explain">{tenseExplanation(questionLabel(question), sheet.infinitive)}</p>
       <section className="card flash">
         <p className="muted small">{card.infinitive}</p>
         <p className="french">{card.prompt}</p>
