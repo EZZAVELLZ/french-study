@@ -3,6 +3,7 @@ import { ALLER_PRESENT, conjugationFor, withSubject, type VerbConjugation } from
 import {
   compoundRows,
   conditionalForms,
+  conditionnelPasseAuxiliary,
   futurAnterieurAuxiliary,
   imperativeForms,
   passeSimpleForms,
@@ -26,6 +27,7 @@ export type StudyTense =
   | "passe-simple"
   | "futur-anterieur"
   | "conditionnel"
+  | "conditionnel-passe"
   | "subjonctif"
   | "imperatif";
 export type QuestionStyle = "type" | "ending" | "choice";
@@ -159,6 +161,7 @@ export type StudySheet = {
   passeSimple: StudyRow[];
   futurAnterieur: StudyRow[];
   conditionnel: StudyRow[];
+  conditionnelPasse: StudyRow[];
   subjonctif: StudyRow[];
   imperatif: StudyRow[];
   auxiliary: "avoir" | "être";
@@ -392,6 +395,7 @@ export function englishSentence(infinitive: string, tense: StudyTense, subject: 
     if (tense === "plus-que-parfait") return `${who.pronoun} had been`;
     if (tense === "futur-anterieur") return `${who.pronoun} will have been`;
     if (tense === "conditionnel") return `${who.pronoun} would be`;
+    if (tense === "conditionnel-passe") return `${who.pronoun} would have been`;
     if (tense === "subjonctif") return `that ${who.pronoun} be`;
     if (tense === "passe-simple") return `${who.pronoun} ${who.pronoun === "I" || who.third ? "was" : "were"}`;
     if (tense === "imperatif") return imperativeEnglish(subject, "be");
@@ -426,6 +430,12 @@ export function englishSentence(infinitive: string, tense: StudyTense, subject: 
     if (infinitive === "devoir") return `${who.pronoun} would have to`;
     if (infinitive === "avoir") return `${who.pronoun} would have`;
     return `${who.pronoun} would ${withRest(head, rest)}`;
+  }
+  if (tense === "conditionnel-passe") {
+    if (infinitive === "pouvoir") return `${who.pronoun} would have been able to`;
+    if (infinitive === "devoir") return `${who.pronoun} would have had to`;
+    if (infinitive === "avoir") return `${who.pronoun} would have had`;
+    return `${who.pronoun} would have ${withRest(participleEnglish(head), rest)}`;
   }
   if (tense === "plus-que-parfait") {
     if (infinitive === "pouvoir") return `${who.pronoun} had been able to`;
@@ -842,7 +852,7 @@ function conjugatedRows(
 
 function compoundStudyRows(
   verb: VerbConjugation,
-  tense: "plus-que-parfait" | "futur-anterieur",
+  tense: "plus-que-parfait" | "futur-anterieur" | "conditionnel-passe",
   auxiliary: readonly string[],
 ): StudyRow[] {
   return compoundRows(verb, auxiliary as VerbConjugation["present"]).map((row) => ({
@@ -903,6 +913,7 @@ export function studySheet(infinitive: string): StudySheet {
     passeSimple: conjugatedRows(verb, "passe-simple", passeSimpleForms(verb)),
     futurAnterieur: compoundStudyRows(verb, "futur-anterieur", futurAnterieurAuxiliary(verb)),
     conditionnel: conjugatedRows(verb, "conditionnel", conditionalForms(verb)),
+    conditionnelPasse: compoundStudyRows(verb, "conditionnel-passe", conditionnelPasseAuxiliary(verb)),
     subjonctif: conjugatedRows(verb, "subjonctif", subjunctiveForms(verb), "que "),
     imperatif: imperativeRows(verb),
     auxiliary: verb.auxiliary,

@@ -128,6 +128,18 @@ h1 { font-size: 2rem; margin: 0 0 8px; }
   font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--burgundy);
 }
 .study-section h2 { margin-bottom: 4px; }
+.family-examples { display: grid; gap: 4px; margin: 0 0 8px; }
+.family-example p { margin: 8px 0 0; }
+.family-example .english-reveal { margin-top: 4px; }
+.ending-table-wrap { overflow-x: auto; }
+.ending-table {
+  width: 100%; border-collapse: collapse; margin-top: 8px;
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.95rem;
+}
+.ending-table th, .ending-table td {
+  text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line);
+}
+.ending-table th { color: var(--burgundy); font-weight: 600; }
 .question-steps {
   display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 14px;
   font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem;

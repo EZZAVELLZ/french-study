@@ -19,9 +19,10 @@ import {
   type TestQuestion,
   type VerbCard,
 } from "@/data/verb-practice";
-import { conjugationFor } from "@/data/conjugations";
+import { conjugationFor, withSubject } from "@/data/conjugations";
 import {
   conditionalForms,
+  conditionnelPasseAuxiliary,
   imperativeForms,
   passeSimpleForms,
   subjunctiveForms,
@@ -165,6 +166,7 @@ const STUDY_JUMPS = [
   { id: "futur-simple", label: "Futur simple", group: "Future" },
   { id: "futur-anterieur", label: "Futur antérieur", group: "Future" },
   { id: "conditionnel", label: "Conditionnel", group: "Other moods" },
+  { id: "conditionnel-passe", label: "Conditionnel passé", group: "Other moods" },
   { id: "subjonctif", label: "Subjonctif", group: "Other moods" },
   { id: "imperatif", label: "Impératif", group: "Other moods" },
 ] as const;
@@ -183,6 +185,7 @@ const TENSE_GUIDE: Record<
   "Futur simple": { tense: "future", meaning: "I will" },
   "Futur antérieur": { tense: "futur-anterieur", meaning: "what will already have happened by a future moment" },
   Conditionnel: { tense: "conditionnel", meaning: "what would happen" },
+  "Conditionnel passé": { tense: "conditionnel-passe", meaning: "what would have happened" },
   Subjonctif: { tense: "subjonctif", meaning: "a mood used after que for a wish, a doubt, or a necessity" },
   Impératif: { tense: "imperatif", meaning: "a command or a suggestion" },
 };
@@ -242,6 +245,14 @@ function exampleFor(name: string, infinitive: string): { french: string; english
     const form = conditionalForms(verb)[0];
     return { french: withJe(form), english: englishSentence(infinitive, "conditionnel", "je") };
   }
+  if (guide.tense === "conditionnel-passe") {
+    const aux = conditionnelPasseAuxiliary(verb)[0];
+    const participle = verb.agreement?.m ?? verb.participle;
+    return {
+      french: `${withSubject("je", aux)} ${participle}`,
+      english: englishSentence(infinitive, "conditionnel-passe", "je"),
+    };
+  }
   if (guide.tense === "subjonctif") {
     const form = subjunctiveForms(verb)[0];
     const french = /^[aeiouàâäéèêëîïôùûüh]/i.test(form) ? `que j'${form}` : `que je ${form}`;
@@ -272,6 +283,115 @@ function TenseTitle({ name, infinitive }: { name: string; infinitive: string }) 
 
 function TenseName({ name }: { name: string; stopClick?: boolean }) {
   return <span className="tense-name">{name}</span>;
+}
+
+function familyParticiple(infinitive: string): string {
+  const verb = conjugationFor(infinitive);
+  if (!verb) return infinitive;
+  if (verb.auxiliary === "être" && verb.agreement) return `${verb.agreement.m} / ${verb.agreement.f}`;
+  return verb.participle;
+}
+
+function CompoundFamily({ infinitive }: { infinitive: string }) {
+  const verb = conjugationFor(infinitive);
+  if (!verb) return null;
+  const participle = familyParticiple(infinitive);
+  const etre = verb.auxiliary === "être";
+  const examples = [
+    {
+      name: "Passé composé",
+      french: `${withSubject("je", etre ? "suis" : "ai")} ${participle}`,
+      english: englishSentence(infinitive, "passe-compose", "je"),
+    },
+    {
+      name: "Plus-que-parfait",
+      french: `${withSubject("je", etre ? "étais" : "avais")} ${participle}`,
+      english: englishSentence(infinitive, "plus-que-parfait", "je"),
+    },
+    {
+      name: "Futur antérieur",
+      french: `${withSubject("je", etre ? "serai" : "aurai")} ${participle}`,
+      english: englishSentence(infinitive, "futur-anterieur", "je"),
+    },
+    {
+      name: "Conditionnel passé",
+      french: `${withSubject("je", etre ? "serais" : "aurais")} ${participle}`,
+      english: englishSentence(infinitive, "conditionnel-passe", "je"),
+    },
+  ];
+  return (
+    <section id="compound-family" className="card study-section" style={{ marginBottom: 14 }}>
+      <h2>{etre ? "The être family" : "The avoir family"}</h2>
+      <p className="tense-explain">
+        You do not need to learn each of these tenses independently. They use {verb.auxiliary} and the past participle of {infinitive}.
+      </p>
+      <div className="family-examples">
+        {examples.map((example) => (
+          <div key={example.name} className="family-example">
+            <p>
+              <strong>{example.name}:</strong> <span className="french">{example.french}</span>
+            </p>
+            <EnglishReveal text={example.english} id={`en-family-${example.name}`} />
+          </div>
+        ))}
+      </div>
+      <p className="muted small">
+        {etre
+          ? "The auxiliary changes. The past participle agrees with the subject: a man writes the first form, and a woman writes the second."
+          : "The past participle stays the same in these examples. Only the auxiliary changes."}
+      </p>
+    </section>
+  );
+}
+
+function stemBefore(form: string, ending: string): string {
+  return form.endsWith(ending) ? form.slice(0, form.length - ending.length) : form;
+}
+
+function EndingPatterns({ infinitive }: { infinitive: string }) {
+  const verb = conjugationFor(infinitive);
+  if (!verb?.future) return null;
+  const conditional = conditionalForms(verb);
+  const rows = [
+    ["je", "-ais", "-ai", "-ais"],
+    ["tu", "-ais", "-as", "-ais"],
+    ["il", "-ait", "-a", "-ait"],
+    ["nous", "-ions", "-ons", "-ions"],
+    ["vous", "-iez", "-ez", "-iez"],
+    ["ils", "-aient", "-ont", "-aient"],
+  ];
+  return (
+    <section id="ending-patterns" className="card study-section" style={{ marginBottom: 14 }}>
+      <h2>The ending patterns</h2>
+      <p className="tense-explain">
+        Imparfait, futur simple, and conditionnel follow these endings. The imparfait and the conditionnel have identical endings but different stems.
+      </p>
+      <p className="muted small">
+        For {infinitive}, the imparfait stem is {stemBefore(verb.imperfect[0], "ais")}, the futur simple stem is {stemBefore(verb.future[0], "ai")}, and the conditionnel stem is {stemBefore(conditional[0], "ais")}.
+      </p>
+      <div className="ending-table-wrap">
+        <table className="ending-table">
+          <thead>
+            <tr>
+              <th>Pronoun</th>
+              <th>Imparfait</th>
+              <th>Futur simple</th>
+              <th>Conditionnel</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row[0]}>
+                {row.map((cell) => (
+                  <td key={cell}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 }
 
 function EnglishReveal({ text, id }: { text: string; id: string }) {
@@ -334,6 +454,13 @@ function extraRuleSections(model: string): {
         id: "conditionnel",
         label: "Conditionnel",
         rows: RULE_SUBJECTS.map((subject, index) => splitEndingRow(subject, conditional[index], ["ais", "ais", "ait", "ions", "iez", "aient"][index])),
+      },
+      {
+        id: "conditionnel-passe",
+        label: "Conditionnel passé",
+        rows: RULE_SUBJECTS.map((subject, index) =>
+          splitCompound(subject, ["aurais", "aurais", "aurait", "aurions", "auriez", "auraient"][index], participle, ""),
+        ),
       },
       {
         id: "subjonctif",
@@ -861,6 +988,8 @@ export function VerbPractice() {
         <h1>{page.label}</h1>
         <p className="lede">{page.intro}</p>
         {page.spellingNote ? <p className="muted small">{page.spellingNote}</p> : null}
+        <CompoundFamily infinitive={page.model} />
+        <EndingPatterns infinitive={page.model} />
         <nav className="study-jump" aria-label="Rule sections">
           {sections.map((section) => (
             <a key={section.id} href={`#${section.id}`}>
@@ -984,6 +1113,8 @@ export function VerbPractice() {
         <p className="kicker">Study · {sheet.group}</p>
         <h1>{sheet.infinitive}</h1>
         <EnglishReveal text={sheet.english} id="en-study-infinitive" />
+        <CompoundFamily infinitive={sheet.infinitive} />
+        <EndingPatterns infinitive={sheet.infinitive} />
         <nav className="study-jump" aria-label="Study sections">
           {STUDY_JUMPS.map((item) => (
             <a key={item.id} href={`#${item.id}`}>
@@ -1049,6 +1180,12 @@ export function VerbPractice() {
           <h2>Conditionnel</h2>
           <TenseTitle name="Conditionnel" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.conditionnel} />
+        </section>
+        <section id="conditionnel-passe" className="card study-section" style={{ marginBottom: 14 }}>
+          <h2>Conditionnel passé</h2>
+          <TenseTitle name="Conditionnel passé" infinitive={sheet.infinitive} />
+          <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
+          <FormTable rows={sheet.conditionnelPasse} />
         </section>
         <section id="subjonctif" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Subjonctif</h2>

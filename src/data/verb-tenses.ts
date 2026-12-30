@@ -9,6 +9,8 @@ const AVOIR_IMPERFECT: PersonForms = ["avais", "avais", "avait", "avions", "avie
 const ETRE_IMPERFECT: PersonForms = ["étais", "étais", "était", "étions", "étiez", "étaient"];
 const AVOIR_FUTURE: PersonForms = ["aurai", "auras", "aura", "aurons", "aurez", "auront"];
 const ETRE_FUTURE: PersonForms = ["serai", "seras", "sera", "serons", "serez", "seront"];
+const AVOIR_CONDITIONAL: PersonForms = ["aurais", "aurais", "aurait", "aurions", "auriez", "auraient"];
+const ETRE_CONDITIONAL: PersonForms = ["serais", "serais", "serait", "serions", "seriez", "seraient"];
 const CONDITIONAL_ENDINGS = ["ais", "ais", "ait", "ions", "iez", "aient"] as const;
 const SUBJUNCTIVE_ENDINGS = ["e", "es", "e", "ions", "iez", "ent"] as const;
 const PASSE_SIMPLE_ER = ["ai", "as", "a", "âmes", "âtes", "èrent"] as const;
@@ -212,6 +214,10 @@ export function plusQueParfaitAuxiliary(verb: VerbConjugation): PersonForms {
 
 export function futurAnterieurAuxiliary(verb: VerbConjugation): PersonForms {
   return auxiliaryFuture(verb);
+}
+
+export function conditionnelPasseAuxiliary(verb: VerbConjugation): PersonForms {
+  return verb.auxiliary === "être" ? ETRE_CONDITIONAL : AVOIR_CONDITIONAL;
 }
 
 export function formsForStudyVerb(infinitive: string) {
