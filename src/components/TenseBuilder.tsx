@@ -13,6 +13,7 @@ import {
 import { checkTypedAnswer } from "@/data/verb-practice";
 import { markLesson, recordTenseAnswer } from "@/lib/tense-progress";
 import { SpeakButton } from "./SpeakButton";
+import { TenseComparison } from "./TenseComparison";
 
 const STAGE_TITLES: Record<number, string> = {
   1: "Stage 1 · Present, past forms, and going to",
@@ -178,6 +179,12 @@ function LessonView({ lesson, onExit }: { lesson: BuilderLesson; onExit: () => v
         <p className="kicker">Tense Builder · short assessment</p>
         <h1>{lesson.title}</h1>
         <p className="lede">Five questions, with no hints. Answer them on this page.</p>
+        {complete ? (
+          <TenseComparison
+            tense={lesson.id === "stage-2-path" ? "plus-que-parfait" : lesson.tense}
+            infinitive={lesson.id === "stage-2-path" ? "manger" : "parler"}
+          />
+        ) : null}
         <div className="question-stack">
           {lesson.assessment.map((item) => (
             <QuestionCard
@@ -215,6 +222,10 @@ function LessonView({ lesson, onExit }: { lesson: BuilderLesson; onExit: () => v
       <p className="kicker">Tense Builder · Stage {lesson.stage} · step {index + 1} of {lesson.steps.length}</p>
       <h1>{lesson.title}</h1>
       <p className="lede">{lesson.blurb}</p>
+      <TenseComparison
+        tense={lesson.id === "stage-2-path" ? "plus-que-parfait" : lesson.tense}
+        infinitive={lesson.id === "stage-2-path" ? "manger" : "parler"}
+      />
       {step.kind === "show" ? (
         <article className="card">
           <p className="french" lang="fr">{step.french}</p>

@@ -28,6 +28,7 @@ import {
   subjunctiveForms,
 } from "@/data/verb-tenses";
 import { VerbQuizBatch } from "./VerbQuizBatch";
+import { TenseComparison, TenseComparisonList } from "./TenseComparison";
 
 const QUIZ_PAGE = 5;
 
@@ -207,6 +208,19 @@ function styleLabel(card: VerbCard): string {
 function questionLabel(question: TestQuestion): string {
   if (question === "imparfait") return "Imparfait";
   return TEST_QUESTIONS.find((item) => item.id === question)?.label ?? question;
+}
+
+function comparisonsForCards(cards: VerbCard[]): { tense: string; infinitive: string }[] {
+  const seen = new Set<string>();
+  const items: { tense: string; infinitive: string }[] = [];
+  for (const card of cards) {
+    const tense = card.question === "participle" ? "participle" : card.tense;
+    const key = `${tense}:${card.infinitive}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ tense, infinitive: card.infinitive });
+  }
+  return items;
 }
 
 function exampleFor(name: string, infinitive: string): { french: string; english: string } {
@@ -819,6 +833,7 @@ export function VerbPractice() {
         <p className="lede">
           Questions {itemIndex + 1}–{itemIndex + pageCards.length} of {items.length}. Five questions stay on the screen.
         </p>
+        <TenseComparisonList items={comparisonsForCards(pageCards)} />
         <VerbQuizBatch key={itemIndex} cards={pageCards} startNumber={itemIndex + 1} onComplete={nextItem} />
       </main>
     );
@@ -864,6 +879,7 @@ export function VerbPractice() {
             <section id={section.id} className="card study-section" style={{ marginBottom: 14 }}>
               <h2>{section.label}</h2>
               <p className="tense-explain">{tenseExplanation(section.label, page.model)}</p>
+              <TenseComparison tense={section.label} infinitive={page.model} id={`compare-rules-${section.id}`} />
               <RuleTable rows={section.rows} />
             </section>
           </div>
@@ -992,12 +1008,14 @@ export function VerbPractice() {
         <section id="present" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Present</h2>
           <TenseTitle name="Present" infinitive={sheet.infinitive} />
+          <TenseComparison tense="present" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.present} />
         </section>
         <p className="tense-group">Past</p>
         <section id="past-participle" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Past participle</h2>
           <TenseTitle name="Past participle" infinitive={sheet.infinitive} />
+          <TenseComparison tense="participle" infinitive={sheet.infinitive} />
           <p className="french">{sheet.participle}</p>
           {sheet.agreement ? <p className="muted">Agreement: {sheet.agreement}</p> : null}
           <EnglishReveal text={sheet.participleEnglish} id="en-participle" />
@@ -1005,39 +1023,46 @@ export function VerbPractice() {
         <section id="passe-compose" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Passé composé</h2>
           <TenseTitle name="Passé composé" infinitive={sheet.infinitive} />
+          <TenseComparison tense="passe-compose" infinitive={sheet.infinitive} />
           <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
           <FormTable rows={sheet.passeCompose} />
         </section>
         <section id="imparfait" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Imparfait</h2>
           <TenseTitle name="Imparfait" infinitive={sheet.infinitive} />
+          <TenseComparison tense="imparfait" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.imparfait} />
         </section>
         <section id="plus-que-parfait" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Plus-que-parfait</h2>
           <TenseTitle name="Plus-que-parfait" infinitive={sheet.infinitive} />
+          <TenseComparison tense="plus-que-parfait" infinitive={sheet.infinitive} />
           <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
           <FormTable rows={sheet.plusQueParfait} />
         </section>
         <section id="passe-simple" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Passé simple</h2>
           <TenseTitle name="Passé simple" infinitive={sheet.infinitive} />
+          <TenseComparison tense="passe-simple" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.passeSimple} />
         </section>
         <p className="tense-group">Future</p>
         <section id="futur-proche" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Futur proche</h2>
           <TenseTitle name="Futur proche" infinitive={sheet.infinitive} />
+          <TenseComparison tense="futur-proche" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.futurProche} />
         </section>
         <section id="futur-simple" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Futur simple</h2>
           <TenseTitle name="Futur simple" infinitive={sheet.infinitive} />
+          <TenseComparison tense="future" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.future} />
         </section>
         <section id="futur-anterieur" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Futur antérieur</h2>
           <TenseTitle name="Futur antérieur" infinitive={sheet.infinitive} />
+          <TenseComparison tense="futur-anterieur" infinitive={sheet.infinitive} />
           <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
           <FormTable rows={sheet.futurAnterieur} />
         </section>
@@ -1045,22 +1070,26 @@ export function VerbPractice() {
         <section id="conditionnel" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Conditionnel</h2>
           <TenseTitle name="Conditionnel" infinitive={sheet.infinitive} />
+          <TenseComparison tense="conditionnel" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.conditionnel} />
         </section>
         <section id="conditionnel-passe" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Conditionnel passé</h2>
           <TenseTitle name="Conditionnel passé" infinitive={sheet.infinitive} />
+          <TenseComparison tense="conditionnel-passe" infinitive={sheet.infinitive} />
           <p className="muted small">Auxiliary: {sheet.auxiliary}</p>
           <FormTable rows={sheet.conditionnelPasse} />
         </section>
         <section id="subjonctif" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Subjonctif</h2>
           <TenseTitle name="Subjonctif" infinitive={sheet.infinitive} />
+          <TenseComparison tense="subjonctif" infinitive={sheet.infinitive} />
           <FormTable rows={sheet.subjonctif} />
         </section>
         <section id="imperatif" className="card study-section" style={{ marginBottom: 14 }}>
           <h2>Impératif</h2>
           <TenseTitle name="Impératif" infinitive={sheet.infinitive} />
+          <TenseComparison tense="imperatif" infinitive={sheet.infinitive} />
           <p className="muted small">The imperative has no je form. The forms that exist are tu, nous, and vous.</p>
           <FormTable rows={sheet.imperatif} />
         </section>
@@ -1132,6 +1161,7 @@ export function VerbPractice() {
         Questions {itemIndex + 1}–{itemIndex + pageCards.length} of {items.length}. Five questions stay on the screen.
         English stays hidden until you press Show English.
       </p>
+      <TenseComparisonList items={comparisonsForCards(pageCards)} />
       <VerbQuizBatch key={`${mode}-${itemIndex}`} cards={pageCards} startNumber={itemIndex + 1} onComplete={nextItem} />
       <p className="muted small" style={{ marginTop: 12 }}>
         {verbGroup(sheet.infinitive)}

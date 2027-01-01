@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { recognitionBank, type RecognitionQuestion } from "@/data/tense-builder";
 import { recordTenseAnswer } from "@/lib/tense-progress";
 import { SpeakButton } from "./SpeakButton";
+import { TenseComparison } from "./TenseComparison";
+import { comparisonInfinitiveFromQuestion } from "@/data/tense-comparisons";
 
 const PAGE = 5;
 
@@ -82,10 +84,17 @@ export function TenseRecognition() {
                 })}
               </div>
               {picked ? (
-                <p className={picked === question.answer ? "feedback ok" : "feedback bad"}>
-                  {picked === question.answer ? "Right." : `Not yet. This is ${question.answer}.`}
-                  {picked !== question.answer ? " Look at the ending and the helper verb, then try the next sentence." : ""}
-                </p>
+                <>
+                  <p className={picked === question.answer ? "feedback ok" : "feedback bad"}>
+                    {picked === question.answer ? "Right." : `Not yet. This is ${question.answer}.`}
+                    {picked !== question.answer ? " Look at the ending and the helper verb, then try the next sentence." : ""}
+                  </p>
+                  <TenseComparison
+                    tense={labelToTense(question.answer)}
+                    infinitive={comparisonInfinitiveFromQuestion(question.id)}
+                    id={`compare-${question.id}`}
+                  />
+                </>
               ) : null}
             </article>
           );
